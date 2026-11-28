@@ -5,24 +5,266 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Scroll-reveal helper used by the public site. */
-.reveal {
-    opacity: 0;
-    transform: translateY(16px);
-    transition: opacity .6s ease, transform .6s ease;
+/* =========================================================================
+   Design tokens — "The Passport Journey" (see docs/DESIGN.md)
+   ========================================================================= */
+:root {
+    --gg-navy: #0b1f4b;
+    --gg-royal: #1d4ed8;
+    --gg-sky: #38bdf8;
+    --gg-sky-soft: #7dd3fc;
+    --gg-gold: #c9a227;
+    --gg-gold-soft: #e3c567;
+    --gg-marble: #f8fafc;
+    --gg-ice: #eaf2ff;
+    --gg-ink: #0f172a;
+    --gg-slate: #475569;
+    --gg-line: #e2e8f0;
+    --gg-emerald: #16a34a;
+    --gg-amber: #f59e0b;
+    --gg-rose: #dc2626;
+
+    --gg-brass: linear-gradient(135deg, var(--gg-gold-soft), var(--gg-gold) 45%, #9c7c1a);
+    --gg-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-.reveal.is-visible {
-    opacity: 1;
-    transform: none;
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-marble font-body text-ink antialiased;
+    }
+
+    h1, h2, h3, h4 {
+        @apply font-display text-ink;
+        text-wrap: balance;
+    }
+
+    /* Visible, consistent keyboard focus everywhere. */
+    :focus-visible {
+        outline: 2px solid var(--gg-royal);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    ::selection {
+        background: var(--gg-gold);
+        color: #fff;
+    }
+
+    /* Urdu (Nastaliq) needs more leading and no tracking. */
+    html[dir="rtl"] body {
+        font-family: 'Noto Nastaliq Urdu', 'Inter', serif;
+        line-height: 2;
+    }
+    html[dir="rtl"] h1,
+    html[dir="rtl"] h2,
+    html[dir="rtl"] h3,
+    html[dir="rtl"] h4 {
+        font-family: 'Noto Nastaliq Urdu', serif;
+        letter-spacing: 0 !important;
+        line-height: 1.9;
+    }
+    /* Keep Latin digits/scores readable inside Urdu. */
+    html[dir="rtl"] .num {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        letter-spacing: 0;
+    }
+    /* Mirror directional glyphs. */
+    html[dir="rtl"] .rtl-flip {
+        transform: scaleX(-1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after {
+            animation-duration: 0.001ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.001ms !important;
+        }
+    }
 }
 
-/* Urdu / RTL adjustments. */
-html[dir="rtl"] body {
-    font-family: 'Noto Nastaliq Urdu', 'Inter', serif;
+@layer components {
+    /* ---- Layout helpers ------------------------------------------------ */
+    .gg-container { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+    .gg-container-narrow { @apply mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8; }
+
+    /* Marble paper texture (CSS only — inline SVG grain, no image files). */
+    .gg-marble {
+        background-color: var(--gg-marble);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.04 0 0 0 0 0.12 0 0 0 0 0.29 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Passport-cover ink surface with faint route arcs. */
+    .gg-cover {
+        background-color: var(--gg-navy);
+        background-image:
+            radial-gradient(120% 90% at 12% 0%, rgba(29, 78, 216, 0.55), transparent 60%),
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='240' fill='none' stroke='%2338BDF8' stroke-opacity='.14'%3E%3Cpath d='M-10 200 Q120 90 260 150 T460 60'/%3E%3Cpath d='M-10 120 Q140 40 300 110 T470 20'/%3E%3C/svg%3E");
+    }
+
+    /* ---- Buttons ------------------------------------------------------- */
+    .btn {
+        @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold
+               transition duration-200 ease-out focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+    }
+    .btn-primary { @apply btn bg-royal text-white shadow-e2 hover:bg-navy active:translate-y-px; }
+    .btn-gold { @apply btn text-navy shadow-e2 hover:brightness-105 active:translate-y-px; background-image: var(--gg-brass); }
+    .btn-outline { @apply btn border border-line bg-white text-navy hover:border-navy hover:bg-ice; }
+    .btn-ghost-light { @apply btn border border-white/30 text-white hover:bg-white/10; }
+    .btn-whatsapp { @apply btn bg-emerald-600 text-white shadow-e2 hover:brightness-95 active:translate-y-px; }
+    .btn-sm { @apply min-h-[38px] px-4 text-xs; }
+    .icon-btn { @apply inline-grid h-11 w-11 place-items-center rounded-full border border-line bg-white text-navy transition hover:bg-ice; }
+
+    /* ---- Surfaces ------------------------------------------------------ */
+    .card { @apply rounded-2xl border border-line bg-white shadow-e1; }
+    .card-lift { @apply card transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-e2; }
+
+    /* ---- Badges & eyebrows -------------------------------------------- */
+    .eyebrow { @apply text-eyebrow uppercase text-royal; }
+    .eyebrow-light { @apply text-eyebrow uppercase text-sky-soft; }
+    .badge { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold; }
+    .badge-ice { @apply badge bg-ice text-royal; }
+    .badge-gold { @apply badge text-navy; background-image: var(--gg-brass); }
+    .badge-emerald { @apply badge bg-emerald-50 text-emerald-700; }
+    .badge-amber { @apply badge bg-amber-50 text-amber-700; }
+    .badge-rose { @apply badge bg-rose-50 text-rose-700; }
+    .badge-slate { @apply badge bg-slate-100 text-slate-600; }
+
+    /* ---- Forms --------------------------------------------------------- */
+    .field-label { @apply mb-2 block text-sm font-semibold text-navy; }
+    .field-input {
+        @apply w-full rounded-lg border border-line bg-white px-4 py-3 text-[15px] text-ink shadow-e1
+               transition placeholder:text-slate-400 focus:border-royal focus:outline-none focus:ring-4 focus:ring-royal/10;
+    }
+    .field-input-invalid { @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/10; }
+    .field-hint { @apply mt-1.5 text-xs text-muted; }
+    .field-error { @apply mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-600; }
+    .choice {
+        @apply flex min-h-[52px] w-full cursor-pointer items-center gap-3 rounded-lg border border-line bg-white px-4 py-3
+               text-left text-[15px] font-medium text-ink transition hover:border-royal hover:bg-ice
+               focus-within:ring-4 focus-within:ring-royal/10;
+    }
+    .choice input { @apply sr-only; }
+    .choice:has(input:checked) { @apply border-royal bg-ice text-navy ring-2 ring-royal; }
+
+    /* ---- Passport / ticket surfaces ----------------------------------- */
+    .ticket {
+        @apply relative rounded-ticket border border-line bg-white shadow-e2;
+    }
+    /* Perforation row between ticket stubs. */
+    .perforation {
+        position: relative;
+        border-top: 2px dashed var(--gg-line);
+    }
+    .perforation::before,
+    .perforation::after {
+        content: '';
+        position: absolute;
+        top: -0.75rem;
+        height: 1.5rem;
+        width: 1.5rem;
+        border-radius: 9999px;
+        background: var(--gg-marble);
+        border: 1px solid var(--gg-line);
+    }
+    .perforation::before { inset-inline-start: -0.85rem; }
+    .perforation::after { inset-inline-end: -0.85rem; }
+    .ticket-dark .perforation::before,
+    .ticket-dark .perforation::after { background: var(--gg-navy); border-color: rgba(255,255,255,0.12); }
+
+    /* Brass seal / stamp. */
+    .stamp {
+        @apply inline-grid place-items-center rounded-full border-2 px-5 py-4 text-center font-display font-extrabold uppercase;
+        border-color: var(--gg-gold);
+        color: var(--gg-gold);
+        box-shadow: var(--gg-stamp-shadow, inset 0 0 0 3px rgba(201, 162, 39, 0.25));
+        transform: rotate(-3deg);
+    }
+    .stamp-emerald { border-color: var(--gg-emerald); color: var(--gg-emerald); }
+    .stamp-amber { border-color: var(--gg-amber); color: #b45309; }
+    .stamp-rose { border-color: var(--gg-rose); color: var(--gg-rose); }
+
+    /* ---- Departure board ---------------------------------------------- */
+    .departure-row {
+        @apply grid items-center gap-4 border-b border-white/10 px-4 py-4 transition duration-200 sm:px-6;
+        grid-template-columns: auto 1fr auto;
+    }
+    .departure-row:hover { @apply bg-white/5; }
+    .flap-cell {
+        @apply inline-flex min-w-[3.2rem] items-center justify-center rounded-md border border-white/10 bg-white/5
+               px-2 py-1 font-display text-sm font-bold uppercase tracking-widest text-white;
+    }
+
+    /* ---- Route line (hero + tracker) ---------------------------------- */
+    .route-path {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+    }
+    .route-path.is-drawn {
+        animation: route-draw 1.6s var(--gg-ease) forwards;
+    }
+
+    /* ---- Stage timeline ----------------------------------------------- */
+    .stage-dot {
+        @apply grid h-9 w-9 place-items-center rounded-full border-2 bg-white text-xs font-bold;
+        border-color: var(--gg-line);
+        color: var(--gg-slate);
+    }
+    .stage-dot-done { border-color: var(--gg-emerald); background: var(--gg-emerald); color: #fff; }
+    .stage-dot-current { border-color: var(--gg-royal); color: var(--gg-royal); }
+    .stage-connector {
+        position: absolute;
+        top: 2.25rem;
+        bottom: -1.5rem;
+        width: 2px;
+        background: var(--gg-line);
+    }
+    .stage-timeline > li:last-child .stage-connector { display: none; }
+
+    /* ---- Skeleton & empty -------------------------------------------- */
+    .skeleton { @apply animate-pulse rounded-lg bg-slate-200/70; }
+    .empty-state { @apply flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center; }
+
+    /* ---- Prose (blog / legal) ----------------------------------------- */
+    .prose-gg { @apply text-[15px] leading-relaxed text-ink; }
+    .prose-gg p { @apply mb-4; }
+    .prose-gg h2 { @apply mb-3 mt-8 text-h3; }
+    .prose-gg h3 { @apply mb-2 mt-6 text-lg font-bold; }
+    .prose-gg ul { @apply mb-4 list-disc ps-6; }
+    .prose-gg li { @apply mb-1; }
+    .prose-gg a { @apply font-medium text-royal underline underline-offset-2; }
+}
+
+@layer utilities {
+    /* Scroll-reveal helper used by the public site. */
+    .reveal {
+        opacity: 0;
+        transform: translateY(16px);
+        transition: opacity 0.6s var(--gg-ease), transform 0.6s var(--gg-ease);
+    }
+    .reveal.is-visible {
+        opacity: 1;
+        transform: none;
+    }
+    /* Entrance used for hero/stamp (no layout movement). */
+    .anim-fade-up { animation: fade-up 0.5s var(--gg-ease) both; }
+    .anim-stamp { animation: stamp-in 0.5s var(--gg-ease) both; }
+    .anim-flap { animation: flap-in 0.42s var(--gg-ease) both; }
+    .anim-pin { animation: pin-pulse 2.4s ease-in-out infinite; }
+
+    .text-balance { text-wrap: balance; }
+    .shadow-stamp { box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.18); }
+
+    @media (prefers-reduced-motion: reduce) {
+        .reveal { opacity: 1; transform: none; transition: none; }
+        .route-path { stroke-dasharray: none; stroke-dashoffset: 0; }
+    }
 }
 
 /* Alpine.js: hide elements until the component is initialised. */
-[x-cloak] {
-    display: none !important;
-}
+[x-cloak] { display: none !important; }
