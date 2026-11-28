@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use App\Services\ContentService;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class BlogController extends Controller
+{
+    public function __construct(private ContentService $content) {}
+
+    public function index(Request $request): View
+    {
+        return view('public.blog.index', [
+            'posts' => $this->content->posts((int) $request->integer('per_page', 9)),
+        ]);
+    }
+
+    public function show(string $slug): View
+    {
+        return view('public.blog.show', [
+            'post' => $this->content->post($slug),
+        ]);
+    }
+}

@@ -1,0 +1,73 @@
+<?php
+
+use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\Auth\LoginController;
+use App\Http\Controllers\Admin\CaseController;
+use App\Http\Controllers\Admin\CaseStageController;
+use App\Http\Controllers\Admin\ConsultationController;
+use App\Http\Controllers\Admin\CountryController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EligibilityFormController;
+use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\Admin\LeadController;
+use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\ProgramController;
+use App\Http\Controllers\Admin\StoryController;
+use App\Http\Controllers\Admin\UserController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('guest')->group(function () {
+    Route::get('login', [LoginController::class, 'create'])->name('login');
+    Route::post('login', [LoginController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('login.store');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::get('/', DashboardController::class)->name('dashboard');
+
+    Route::get('leads', [LeadController::class, 'index'])->name('leads.index');
+    Route::get('leads/datatable', [LeadController::class, 'datatable'])->name('leads.datatable');
+    Route::get('leads/{lead}', [LeadController::class, 'show'])->name('leads.show');
+    Route::patch('leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
+    Route::post('leads/{lead}/notes', [LeadController::class, 'storeNote'])->name('leads.notes.store');
+
+    Route::get('consultations/datatable', [ConsultationController::class, 'datatable'])->name('consultations.datatable');
+    Route::resource('consultations', ConsultationController::class)->only(['index', 'edit', 'update']);
+
+    Route::get('cases/datatable', [CaseController::class, 'datatable'])->name('cases.datatable');
+    Route::resource('cases', CaseController::class)->only(['index', 'create', 'store', 'show', 'update']);
+
+    Route::get('case-stages/datatable', [CaseStageController::class, 'datatable'])->name('case-stages.datatable');
+    Route::resource('case-stages', CaseStageController::class)
+        ->except('show')
+        ->parameters(['case-stages' => 'caseStage']);
+
+    Route::get('countries/datatable', [CountryController::class, 'datatable'])->name('countries.datatable');
+    Route::resource('countries', CountryController::class)->except('show');
+
+    Route::get('programs/datatable', [ProgramController::class, 'datatable'])->name('programs.datatable');
+    Route::resource('programs', ProgramController::class)->except('show');
+
+    Route::get('eligibility-forms/datatable', [EligibilityFormController::class, 'datatable'])->name('eligibility-forms.datatable');
+    Route::resource('eligibility-forms', EligibilityFormController::class)->except('show');
+
+    Route::get('posts/datatable', [PostController::class, 'datatable'])->name('posts.datatable');
+    Route::resource('posts', PostController::class)->except('show');
+
+    Route::get('stories/datatable', [StoryController::class, 'datatable'])->name('stories.datatable');
+    Route::resource('stories', StoryController::class)->except('show');
+
+    Route::get('faqs/datatable', [FaqController::class, 'datatable'])->name('faqs.datatable');
+    Route::resource('faqs', FaqController::class)->except('show');
+
+    Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+    Route::get('activity-logs/datatable', [ActivityLogController::class, 'datatable'])->name('activity-logs.datatable');
+
+    Route::middleware('role:owner,manager')->group(function () {
+        Route::get('users/datatable', [UserController::class, 'datatable'])->name('users.datatable');
+        Route::resource('users', UserController::class)->except('show');
+    });
+});

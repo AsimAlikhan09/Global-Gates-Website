@@ -1,0 +1,14 @@
+{
+    "name": "global-gates-web",
+    "private": true,
+    "version": "1.0.0",
+    "description": "Global Gates Consultant — frontend build pipeline (Tailwind CSS).",
+    "scripts": {
+        "build": "tailwindcss -i ./resources/css/app.css -o ./public/build/app.css --minify",
+        "build:watch": "tailwindcss -i ./resources/css/app.css -o ./public/build/app.css --watch",
+        "preview": "node scripts/build-preview.mjs"
+    },
+    "devDependencies": {
+        "tailwindcss": "^3.4.17"
+    }
+}

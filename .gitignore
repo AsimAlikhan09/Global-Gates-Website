@@ -1,0 +1,23 @@
+# Laravel application
+app/vendor/
+app/node_modules/
+app/.env
+app/.env.backup
+app/.phpunit.result.cache
+app/composer.phar
+app/public/hot
+app/public/storage
+app/storage/*.key
+app/storage/framework/cache/data/*
+app/storage/framework/sessions/*
+app/storage/framework/views/*
+app/storage/logs/*
+app/bootstrap/cache/*.php
+app/database/database.sqlite
+app/database/*.sqlite-journal
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
