@@ -199,8 +199,13 @@
 
     <x-ui.toast />
 
+    <x-chat.widget />
+
     <script src="{{ asset('vendor/alpine.min.js') }}" defer></script>
     <script src="{{ asset('build/site.js') }}" defer></script>
+    @if (config('chat.enabled'))
+        <script src="{{ asset('build/chat.js') }}" defer></script>
+    @endif
     @stack('scripts')
 </body>
 </html>

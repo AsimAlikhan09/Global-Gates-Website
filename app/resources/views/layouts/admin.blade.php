@@ -29,6 +29,7 @@
             @php
                 $links = [
                     ['admin.dashboard', 'Dashboard'],
+                    ['admin.chat.index', 'Live Chat'],
                     ['admin.leads.index', 'Leads'],
                     ['admin.consultations.index', 'Consultations'],
                     ['admin.cases.index', 'Cases'],
@@ -81,6 +82,19 @@
 </div>
 
 <script src="{{ asset('vendor/alpine.min.js') }}" defer></script>
+<script src="{{ asset('vendor/pusher.min.js') }}" defer></script>
+<script>
+    window.GGChatConfig = {
+        enabled: @json((bool) config('chat.enabled')),
+        key: @json(config('chat.ws.key')),
+        host: @json(config('chat.ws.host')),
+        port: @json((int) config('chat.ws.port')),
+        scheme: @json(config('chat.ws.scheme')),
+        feed: @json(route('admin.chat.feed')),
+        index: @json(route('admin.chat.index')),
+    };
+</script>
+<script src="{{ asset('build/admin-chat.js') }}" defer></script>
 <script>
     function initAdminTable(o) {
         var headers = o.headers;
@@ -94,6 +108,7 @@
                 className: (h.type === 'number' || h.type === 'action') ? 'text-right' : '',
                 render: function (data, type, row) {
                     if (h.type === 'date') return data ? new Date(data).toLocaleDateString() : '—';
+                    if (h.type === 'datetime') return data ? new Date(data).toLocaleString() : '—';
                     if (h.type === 'number') return data === null ? '—' : data;
                     if (h.type === 'bool') {
                         return data

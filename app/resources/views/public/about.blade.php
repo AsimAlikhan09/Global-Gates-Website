@@ -19,43 +19,120 @@
 @endpush
 
 @section('content')
-    <section class="bg-gradient-to-br from-navy to-royal text-white">
-        <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-            <p class="text-xs font-semibold uppercase tracking-wider text-sky">About</p>
-            <h1 class="mt-3 font-display text-4xl font-extrabold">Honest advice, before you apply.</h1>
-            <p class="mt-4 max-w-2xl text-slate-200">
-                Global Gates Consultant helps families and professionals make informed visa decisions.
-                We check your eligibility first, then build the strongest possible case.
-            </p>
+    {{-- ========================== HEADER BAND ========================== --}}
+    <section class="gg-cover text-white">
+        <div class="gg-container py-14 sm:py-20">
+            <x-ui.section-header level="1" light
+                :eyebrow="__('ui.nav_about')"
+                title="Honest advice, before you apply."
+                lead="Global Gates Consultant helps families and professionals make informed visa decisions. We check your eligibility first, then build the strongest possible case." />
         </div>
     </section>
 
-    <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <h2 class="font-display text-3xl font-extrabold text-navy">Meet the team</h2>
-        <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach ($team as $member)
-                <div class="reveal rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <span class="grid h-14 w-14 place-items-center rounded-full bg-ice font-display text-lg font-extrabold text-royal">
-                        {{ strtoupper(substr($member->name, 0, 1)) }}
-                    </span>
-                    <h3 class="mt-4 font-display text-lg font-bold text-navy">{{ $member->name }}</h3>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-sky">{{ $member->role }}</p>
-                    @if ($member->bio)
-                        <p class="mt-3 text-sm text-muted">{{ $member->bio }}</p>
-                    @endif
+    {{-- ===================== PROOF, NOT PROMISES ===================== --}}
+    <section class="gg-container py-14 sm:py-20">
+        <div class="grid items-start gap-10 lg:grid-cols-2">
+            <div>
+                <x-ui.section-header
+                    :eyebrow="__('ui.nav_why_no')"
+                    :title="__('ui.trust_title')"
+                    :lead="__('ui.trust_lead')" />
+
+                <div class="reveal mt-8 space-y-5">
+                    <x-ui.trust-badge icon="shield" :title="__('ui.trust_license')" :text="$site['license_number']" />
+                    <x-ui.trust-badge icon="users" :title="__('ui.trust_team')" :text="__('ui.hero_trust_2')" />
                 </div>
-            @endforeach
+
+                <div class="reveal mt-8">
+                    <x-ui.button variant="outline" :href="route('contact.create')" iconAfter="arrow-right">
+                        {{ __('ui.nav_contact') }}
+                    </x-ui.button>
+                </div>
+            </div>
+
+            {{-- Why we may say no — a confident feature, not a caveat. --}}
+            <div class="reveal rounded-2xl border border-white/10 bg-navy p-7 text-white shadow-e2 sm:p-9">
+                <div class="flex items-center gap-3">
+                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-gold-soft">
+                        <x-icon name="warning" class="h-6 w-6" />
+                    </span>
+                    <h2 class="font-display text-xl font-extrabold">{{ __('ui.trust_why_no') }}</h2>
+                </div>
+                <ul class="mt-6 space-y-4 text-sm leading-relaxed text-slate-200">
+                    <li class="flex gap-3"><x-icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-gold" />{{ __('ui.trust_why_no_1') }}</li>
+                    <li class="flex gap-3"><x-icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-gold" />{{ __('ui.trust_why_no_2') }}</li>
+                    <li class="flex gap-3"><x-icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-gold" />{{ __('ui.trust_why_no_3') }}</li>
+                </ul>
+            </div>
         </div>
     </section>
 
+    {{-- =========================== TEAM =========================== --}}
     <section class="bg-ice">
-        <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-            <h2 class="font-display text-3xl font-extrabold text-navy">Frequently asked questions</h2>
-            <div class="mt-8 space-y-4">
+        <div class="gg-container py-14 sm:py-20">
+            <x-ui.section-header align="center" :eyebrow="__('ui.nav_about')" :title="__('ui.trust_team')" />
+
+            <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($team as $member)
+                    <div class="reveal card-lift p-6" style="transition-delay: {{ $loop->index * 70 }}ms">
+                        {{-- Photo slot: square frame with the initial behind a passport-stamp ring. --}}
+                        <div class="relative grid aspect-square w-full max-w-[9rem] place-items-center overflow-hidden rounded-2xl bg-ice ring-1 ring-line shadow-stamp">
+                            <span class="absolute inset-2.5 rounded-xl border border-dashed border-gold/40" aria-hidden="true"></span>
+                            <span class="font-display text-5xl font-extrabold text-royal/70">{{ strtoupper(substr($member->name, 0, 1)) }}</span>
+                        </div>
+
+                        <h3 class="mt-5 text-h3">{{ $member->name }}</h3>
+                        <p class="mt-1 text-eyebrow uppercase text-royal">{{ $member->role }}</p>
+                        @if ($member->bio)
+                            <p class="mt-3 text-sm leading-relaxed text-muted">{{ $member->bio }}</p>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ==================== LICENCE & REGISTRATION ==================== --}}
+    <section class="gg-container py-14 sm:py-20">
+        <div class="reveal card grid gap-6 p-7 sm:p-9 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div class="flex items-start gap-4">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-navy text-gold">
+                    <x-icon name="shield" class="h-6 w-6" />
+                </span>
+                <div>
+                    <p class="eyebrow">{{ __('ui.trust_license') }}</p>
+                    <h2 class="mt-2 text-h3">{{ $site['license_number'] }}</h2>
+                    <p class="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+                        A registered consultancy. Our licence details are on file and can be shared on request.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3 sm:flex-row lg:justify-end">
+                <x-ui.button variant="outline" :href="route('contact.create')" iconAfter="arrow-right">
+                    {{ __('ui.nav_contact') }}
+                </x-ui.button>
+                <a href="https://wa.me/{{ $site['whatsapp'] }}" target="_blank" rel="noopener"
+                   data-gg-whatsapp="about" class="btn-whatsapp">
+                    <x-icon name="whatsapp" class="h-5 w-5" />{{ __('ui.cta_whatsapp') }}
+                </a>
+            </div>
+        </div>
+    </section>
+
+    {{-- =========================== FAQ =========================== --}}
+    <section class="bg-ice">
+        <div class="gg-container-narrow py-14 sm:py-20">
+            <x-ui.section-header align="center" :eyebrow="__('ui.nav_about')" :title="__('ui.program_faqs')" />
+
+            <div class="mt-10 space-y-4">
                 @foreach ($faqs as $faq)
-                    <details class="reveal rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                        <summary class="cursor-pointer font-display text-base font-bold text-navy">{{ $faq->question }}</summary>
-                        <p class="mt-3 text-sm text-muted">{{ $faq->answer }}</p>
+                    <details class="reveal card group p-5" style="transition-delay: {{ $loop->index * 50 }}ms">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-base font-bold text-navy [&::-webkit-details-marker]:hidden">
+                            <span>{{ $faq->question }}</span>
+                            <x-icon name="chevron-down" class="h-5 w-5 shrink-0 text-royal transition group-open:rotate-180" />
+                        </summary>
+                        <p class="mt-3 text-sm leading-relaxed text-muted">{{ $faq->answer }}</p>
                     </details>
                 @endforeach
             </div>

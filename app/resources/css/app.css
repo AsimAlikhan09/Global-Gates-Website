@@ -268,3 +268,11 @@
 
 /* Alpine.js: hide elements until the component is initialised. */
 [x-cloak] { display: none !important; }
+
+/* Live chat: smooth open for the panel and teaser (respects reduced motion
+   via the global animation-duration override above). */
+@keyframes gg-chat-pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.gg-chat-pop { animation: gg-chat-pop 0.22s var(--gg-ease) both; }

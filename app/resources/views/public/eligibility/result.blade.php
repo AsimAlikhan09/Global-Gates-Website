@@ -1,51 +1,105 @@
 @extends('layouts.app')
 
-@section('title', 'Your Eligibility Result')
+@section('title', __('ui.result_title'))
 
 @section('content')
     @php
-        $bandStyles = [
-            'strong' => ['label' => 'Strong', 'ring' => 'border-emerald-200 bg-emerald-50', 'text' => 'text-emerald-700'],
-            'possible' => ['label' => 'Possible', 'ring' => 'border-amber-200 bg-amber-50', 'text' => 'text-amber-700'],
-            'not_yet' => ['label' => 'Not Yet', 'ring' => 'border-rose-200 bg-rose-50', 'text' => 'text-rose-700'],
-        ][$lead->band->value];
+        $band = $lead->band->value;
+        $bandLabel = __('ui.band_'.$band);
         $whatsapp = 'https://wa.me/'.$site['whatsapp'].'?text='.urlencode(
-            "Hi Global Gates, my eligibility result for {$program->name} is: {$bandStyles['label']} (score {$lead->score})."
+            "Hi Global Gates, my eligibility result for {$program->name} is: {$bandLabel} (score {$lead->score})."
         );
     @endphp
 
-    <section class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-        <p class="text-xs font-semibold uppercase tracking-wider text-royal">{{ $program->name }}</p>
-        <h1 class="mt-2 font-display text-3xl font-extrabold text-navy">Your honest result</h1>
+    <section class="gg-container-narrow py-12 sm:py-16">
+        <p class="eyebrow">{{ __('ui.result_eyebrow') }}</p>
+        <h1 class="mt-3 text-3xl font-extrabold text-navy sm:text-4xl">{{ __('ui.result_title') }}</h1>
 
-        <div class="mt-8 rounded-2xl border {{ $bandStyles['ring'] }} p-8">
-            <span class="font-display text-4xl font-extrabold {{ $bandStyles['text'] }}">{{ $bandStyles['label'] }}</span>
-            <p class="mt-3 text-sm text-muted">Eligibility score: {{ $lead->score }} / 100</p>
-            <p class="mt-4 text-sm text-muted">
-                @if ($lead->band->value === 'strong')
-                    You meet the key requirements for this program. The next step is to confirm your documents.
-                @elseif ($lead->band->value === 'possible')
-                    You are close. Improving your English test score or work experience can move you to Strong.
-                @else
-                    You are not yet eligible. We will show you exactly what to fix before applying.
-                @endif
-            </p>
+        {{-- Boarding pass --}}
+        <x-ui.ticket-card flush class="mt-8 reveal">
+            <div class="grid gap-8 p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
+                <div>
+                    <p class="text-eyebrow uppercase text-gold">{{ $program->country->name }}</p>
+                    <p class="mt-1 font-display text-2xl font-extrabold text-navy">{{ $program->name }}</p>
+
+                    <dl class="mt-6 grid grid-cols-2 gap-4 text-sm sm:max-w-md">
+                        <div>
+                            <dt class="text-xs uppercase tracking-wider text-muted">Flight</dt>
+                            <dd class="mt-0.5 font-display font-bold text-navy">{{ $program->code }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs uppercase tracking-wider text-muted">{{ __('ui.result_score') }}</dt>
+                            <dd class="mt-0.5 font-display font-bold text-navy"><span class="num">{{ $lead->score }}</span> / 100</dd>
+                        </div>
+                    </dl>
+
+                    <div class="mt-6 h-2 w-full max-w-md overflow-hidden rounded-full bg-line">
+                        <div class="h-full rounded-full anim-fade-up" style="width: {{ (int) $lead->score }}%; background-image: var(--gg-brass)"></div>
+                    </div>
+
+                    <p class="mt-5 text-sm font-semibold text-navy">{{ __('ui.band_'.$band.'_note') }}</p>
+                    <p class="mt-2 max-w-md text-sm leading-relaxed text-muted">{{ __('ui.result_'.$band.'_text') }}</p>
+                </div>
+
+                <div class="flex justify-center lg:justify-end">
+                    <x-ui.stamp :band="$band" size="lg" />
+                </div>
+            </div>
+
+            <div class="perforation"></div>
+            <p class="px-7 py-4 text-xs leading-relaxed text-muted sm:px-10">{{ __('ui.footer_disclaimer') }}</p>
+        </x-ui.ticket-card>
+
+        {{-- Next three options --}}
+        <h2 class="mt-12 text-h2 text-navy">{{ __('ui.result_next_title') }}</h2>
+        <div class="mt-6 grid gap-5 md:grid-cols-3">
+            <div class="card-lift flex flex-col p-6">
+                <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <x-icon name="whatsapp" class="h-6 w-6" />
+                </span>
+                <h3 class="mt-4 text-h3">{{ __('ui.result_whatsapp') }}</h3>
+                <p class="mt-2 flex-1 text-sm text-muted">{{ __('ui.cta_whatsapp') }}</p>
+                <a href="{{ $whatsapp }}" target="_blank" rel="noopener" data-gg-whatsapp="result"
+                   class="btn-whatsapp mt-5">{{ __('ui.result_whatsapp') }}</a>
+            </div>
+
+            <div class="card-lift flex flex-col p-6">
+                <span class="grid h-11 w-11 place-items-center rounded-xl bg-ice text-royal">
+                    <x-icon name="calendar" class="h-6 w-6" />
+                </span>
+                <h3 class="mt-4 text-h3">{{ __('ui.result_book') }}</h3>
+                <p class="mt-2 flex-1 text-sm text-muted">{{ __('ui.booking_lead') }}</p>
+                <a href="{{ route('booking.create') }}" class="btn-primary mt-5">{{ __('ui.result_book') }}</a>
+            </div>
+
+            <div class="card-lift flex flex-col p-6">
+                <span class="grid h-11 w-11 place-items-center rounded-xl bg-ice text-royal">
+                    <x-icon name="doc" class="h-6 w-6" />
+                </span>
+                <h3 class="mt-4 text-h3">{{ __('ui.result_checklist') }}</h3>
+                <p class="mt-2 flex-1 text-sm text-muted">{{ __('ui.program_checklist_lead') }}</p>
+                <a href="{{ route('programs.show', $program->slug) }}#checklist" class="btn-outline mt-5">{{ __('ui.result_checklist') }}</a>
+            </div>
         </div>
 
-        <div class="mt-8 flex flex-wrap gap-3">
-            <a href="{{ $whatsapp }}" target="_blank" rel="noopener"
-               class="rounded-full bg-green-500 px-6 py-3 text-sm font-semibold text-white shadow transition hover:bg-green-600">
-                Send my result on WhatsApp
-            </a>
-            <a href="{{ route('programs.show', $program->slug) }}"
-               class="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-navy transition hover:bg-slate-50">
-                Back to program
-            </a>
+        <div class="mt-8 flex flex-wrap items-center gap-4 text-sm">
+            <x-ui.trust-badge icon="shield" :title="__('ui.trust_license')" :text="$site['license_number']" />
         </div>
 
-        <p class="mt-10 text-xs leading-relaxed text-muted">
-            Disclaimer: Global Gates is a consultancy. Visa decisions are made solely by the immigration authorities.
-            This result is a guidance estimate, not a guarantee.
-        </p>
+        <div class="mt-8">
+            <a href="{{ route('programs.show', $program->slug) }}" class="text-sm font-semibold text-royal hover:text-navy">
+                &larr; {{ __('ui.result_back') }}
+            </a>
+        </div>
     </section>
 @endsection
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.ggTrack) {
+                window.ggTrack('eligibility_completed', { program: '{{ $program->slug }}', band: '{{ $band }}', score: {{ (int) $lead->score }} });
+            }
+        });
+    </script>
+@endpush

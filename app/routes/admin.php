@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\CaseController;
 use App\Http\Controllers\Admin\CaseStageController;
+use App\Http\Controllers\Admin\ChatController;
 use App\Http\Controllers\Admin\ConsultationController;
 use App\Http\Controllers\Admin\CountryController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -65,6 +66,14 @@ Route::middleware('auth')->group(function () {
 
     Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
     Route::get('activity-logs/datatable', [ActivityLogController::class, 'datatable'])->name('activity-logs.datatable');
+
+    Route::get('chat', [ChatController::class, 'index'])->name('chat.index');
+    Route::get('chat/datatable', [ChatController::class, 'datatable'])->name('chat.datatable');
+    Route::get('chat/feed', [ChatController::class, 'feed'])->name('chat.feed');
+    Route::get('chat/{conversation}', [ChatController::class, 'show'])->name('chat.show');
+    Route::post('chat/{conversation}/reply', [ChatController::class, 'reply'])->name('chat.reply');
+    Route::post('chat/{conversation}/read', [ChatController::class, 'read'])->name('chat.read');
+    Route::post('chat/{conversation}/close', [ChatController::class, 'close'])->name('chat.close');
 
     Route::middleware('role:owner,manager')->group(function () {
         Route::get('users/datatable', [UserController::class, 'datatable'])->name('users.datatable');

@@ -5,32 +5,47 @@
 @section('meta_description', 'Real visa and immigration success stories from Global Gates clients, published with consent. New Zealand, Ireland, Australia and the USA.')
 
 @section('content')
-    <section class="bg-gradient-to-br from-navy to-royal text-white">
-        <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-            <p class="text-xs font-semibold uppercase tracking-wider text-sky">Success Stories</p>
-            <h1 class="mt-3 font-display text-4xl font-extrabold">Real journeys, shared with consent</h1>
-            <p class="mt-4 max-w-2xl text-slate-200">
-                Every story below is published with the client's permission. Names are shortened to protect privacy.
-            </p>
+    {{-- ========================== HEADER BAND ========================== --}}
+    <section class="gg-cover text-white">
+        <div class="gg-container py-14 sm:py-20">
+            <x-ui.section-header level="1" light
+                :eyebrow="__('ui.nav_stories')"
+                :title="__('ui.stories_title')"
+                :lead="__('ui.stories_lead')" />
         </div>
     </section>
 
-    <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach ($stories as $story)
-                <div class="reveal rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <div class="flex items-center gap-2">
+    <section class="gg-container py-14 sm:py-20">
+        <p class="reveal flex items-center gap-2 text-sm font-semibold text-emerald-700">
+            <x-icon name="check" class="h-4 w-4 shrink-0" />
+            Published with consent. Names are shortened to protect privacy.
+        </p>
+
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            @forelse ($stories as $story)
+                <article class="reveal card-lift flex flex-col p-6" style="transition-delay: {{ $loop->index * 70 }}ms">
+                    <div class="flex flex-wrap items-center gap-2">
                         @if ($story->country_name)
-                            <span class="inline-flex rounded-md bg-ice px-2 py-1 text-xs font-bold uppercase tracking-wide text-royal">{{ $story->country_name }}</span>
+                            <x-ui.badge variant="ice" icon="pin">{{ $story->country_name }}</x-ui.badge>
                         @endif
                         @if ($story->program_name)
-                            <span class="text-xs font-semibold text-muted">{{ $story->program_name }}</span>
+                            <x-ui.badge variant="slate" icon="route">{{ $story->program_name }}</x-ui.badge>
                         @endif
                     </div>
-                    <h3 class="mt-4 font-display text-lg font-bold text-navy">{{ $story->name }}</h3>
-                    <p class="mt-2 text-sm text-muted">{{ $story->summary }}</p>
+
+                    <h2 class="mt-4 text-h3">{{ $story->name }}</h2>
+                    <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{{ $story->summary }}</p>
+
+                    <p class="mt-5 flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                        <x-icon name="check" class="h-3.5 w-3.5 shrink-0" />
+                        Shared with consent
+                    </p>
+                </article>
+            @empty
+                <div class="sm:col-span-2 lg:col-span-3">
+                    <x-ui.empty-state icon="route" title="No stories yet" text="We are preparing new journeys to share. Please check back soon." />
                 </div>
-            @endforeach
+            @endforelse
         </div>
 
         <div class="mt-10">
