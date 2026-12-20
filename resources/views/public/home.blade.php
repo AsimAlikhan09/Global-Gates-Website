@@ -29,7 +29,7 @@
                  },
                  hold() { clearInterval(this.timer); this.timer = 0 },
              }"
-             @load.window.once="if (timer === null) tour()" @pointerdown="hold()" @focusin="hold()" @pointermove.once="hold()">
+             @load.window.once="if (timer === null && ! document.documentElement.classList.contains('gate-in')) tour()" @gg:entered.window.once="if (timer === null) tour()" @pointerdown="hold()" @focusin="hold()" @pointermove.once="hold()">
         <div class="relative isolate overflow-hidden bg-navy text-white">
             <div class="hero-photos" aria-hidden="true">
                 @foreach ($destinations as $place)

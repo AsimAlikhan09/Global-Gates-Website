@@ -14,7 +14,7 @@ $file = $uri === '/' ? false : realpath($public.$uri);
 
 $types = [
     'css' => 'text/css; charset=utf-8', 'js' => 'text/javascript; charset=utf-8', 'svg' => 'image/svg+xml',
-    'woff2' => 'font/woff2', 'webp' => 'image/webp', 'jpg' => 'image/jpeg', 'png' => 'image/png',
+    'woff2' => 'font/woff2', 'webp' => 'image/webp', 'jpg' => 'image/jpeg', 'png' => 'image/png', 'mp4' => 'video/mp4',
 ];
 $extension = strtolower(pathinfo($uri, PATHINFO_EXTENSION));
 

@@ -65,15 +65,23 @@
             root.classList.add('js');
             // The opening gate plays on the first page of a visit only.
             try {
+                @if ($film = is_file(public_path('images/gate/wide.mp4')) && is_file(public_path('images/gate/tall.mp4')))
                 if (! sessionStorage.gg_entered && ! matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('gate-in');
                 sessionStorage.gg_entered = 1;
+                @endif
             } catch (e) {}
-            ['keydown', 'wheel', 'touchmove'].forEach(function (type) { addEventListener(type, function () { root.classList.remove('gate-in'); }, { once: true, passive: true }); });
+            // Ends the opening; the page waits for `gg:entered` before it moves or loads anything of its own.
+            window.ggEnter = function () {
+                if (! root.classList.contains('gate-in')) return;
+                root.classList.remove('gate-in');
+                dispatchEvent(new Event('gg:entered'));
+            };
+            ['keydown', 'wheel', 'touchmove'].forEach(function (type) { addEventListener(type, window.ggEnter, { once: true, passive: true }); });
         })(document.documentElement);
     </script>
 </head>
 <body class="flex min-h-screen flex-col bg-marble font-body text-ink antialiased">
-    <x-site.entry />
+    @includeWhen($film, 'components.site.entry')
     <a href="#main"
        class="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">
         {{ __('ui.skip_to_content') }}
