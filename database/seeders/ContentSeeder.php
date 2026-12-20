@@ -34,30 +34,36 @@ class ContentSeeder extends Seeder
 
     private function team(): void
     {
+        // Sample people with drawn portraits. Replace them with the real team before launch.
         TeamMember::query()->insert([
             [
-                'name' => 'Ayesha Khan', 'role' => 'Founder & Lead Consultant',
-                'bio' => 'Licensed immigration adviser with 12 years of case experience across work and residence visas.',
+                'name' => 'Ayesha Khan', 'role' => 'Founder and Lead Consultant',
+                'bio' => 'Takes the first call on work and residence cases, and tells you plainly if it is too early to apply.',
+                'photo' => 'images/team/ayesha.svg',
                 'sort_order' => 1, 'created_at' => now(), 'updated_at' => now(),
             ],
             [
                 'name' => 'Bilal Ahmed', 'role' => 'Study Visa Specialist',
-                'bio' => 'Guides students through university admissions and visa filing with a 96% grant record.',
+                'bio' => 'Helps students match courses, intakes and funds before the visa file is opened.',
+                'photo' => 'images/team/bilal.svg',
                 'sort_order' => 2, 'created_at' => now(), 'updated_at' => now(),
             ],
             [
                 'name' => 'Sara Malik', 'role' => 'Documentation Manager',
-                'bio' => 'Ensures every application is complete, consistent and audit-ready before submission.',
+                'bio' => 'Reads every page of your file for gaps, dates and translations before it is lodged.',
+                'photo' => 'images/team/sara.svg',
                 'sort_order' => 3, 'created_at' => now(), 'updated_at' => now(),
             ],
             [
-                'name' => 'Demo — Team Member', 'role' => 'Case Coordinator (placeholder)',
-                'bio' => 'Placeholder profile. Replace with a real team member photo and bio before launch.',
+                'name' => 'Hamza Tariq', 'role' => 'Case Coordinator',
+                'bio' => 'Keeps your case tracker up to date and chases the papers that are still missing.',
+                'photo' => 'images/team/hamza.svg',
                 'sort_order' => 4, 'created_at' => now(), 'updated_at' => now(),
             ],
             [
-                'name' => 'Demo — Team Member', 'role' => 'Client Relations (placeholder)',
-                'bio' => 'Placeholder profile. Replace with a real team member photo and bio before launch.',
+                'name' => 'Fatima Noor', 'role' => 'Client Relations',
+                'bio' => 'Answers your messages and books your calls, in Urdu, Punjabi or English.',
+                'photo' => 'images/team/fatima.svg',
                 'sort_order' => 5, 'created_at' => now(), 'updated_at' => now(),
             ],
         ]);

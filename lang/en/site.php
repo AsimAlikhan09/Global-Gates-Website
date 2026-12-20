@@ -176,4 +176,17 @@ return [
     'general_enquiry' => 'General enquiry',
     'lost_title' => 'This gate is closed',
     'lost_text' => 'The page you are looking for has moved or never existed. Pick a destination, or go back to the home page.',
+
+    // About. The figures and milestones are samples: replace them, then set SAMPLE_CONTENT=true in production.
+    'about_story' => 'We started because too many families paid for applications that were never going to pass. So we turned the order around: the check comes first, and the fee comes later, only if your case is worth filing.',
+    'about_figures' => [['12+', 'years advising families'], ['1,800+', 'profiles checked'], ['4', 'destinations'], ['24 hrs', 'to a first reply']],
+    'about_history' => 'How we got here',
+    'about_milestones' => [
+        ['2014', 'One desk in Lahore', 'Ayesha Khan opens a two-person office for work visa advice.'],
+        ['2018', 'Study visas join', 'A student desk opens for Ireland and Australia.'],
+        ['2022', 'Case tracker goes live', 'Clients follow every stage from their own phone.'],
+        ['2026', 'Check before you pay', 'The free online check becomes the first step for everyone.'],
+    ],
+    'office_title' => 'Come and see us',
+    'office_hours' => ['Monday to Friday' => '10:00 to 18:00', 'Saturday' => '11:00 to 16:00', 'Sunday' => 'Closed'],
 ];

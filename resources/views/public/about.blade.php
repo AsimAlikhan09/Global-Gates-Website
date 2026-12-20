@@ -19,12 +19,23 @@
 @endpush
 
 @section('content')
-    <x-site.page-hero :title="__('site.about_title')" :lead="__('site.about_lead')" scene="pk" />
+    <x-site.page-hero :title="__('site.about_title')" :lead="__('site.about_lead')" scene="pk" :overlap="config('app.sample_content')" />
+
+    @if (config('app.sample_content'))
+        <dl class="gg-container relative z-10 -mt-24">
+            <div class="grid grid-cols-2 overflow-hidden rounded-2xl bg-white shadow-e3 lg:grid-cols-4">
+                @foreach (__('site.about_figures') as [$figure, $label])
+                    <div class="about-figure flex flex-col-reverse justify-end p-6 sm:p-8"><dt class="mt-2 text-muted">{{ $label }}</dt><dd class="font-display text-4xl font-extrabold tracking-tight text-navy sm:text-5xl">{{ $figure }}</dd></div>
+                @endforeach
+            </div>
+        </dl>
+    @endif
 
     <section class="gg-container grid items-center gap-12 py-14 sm:py-24 lg:grid-cols-2 lg:gap-20">
         <div>
             <h2 class="text-4xl font-extrabold leading-tight tracking-tight text-navy sm:text-5xl">{{ __('ui.trust_title') }}</h2>
             <p class="mt-5 max-w-lg text-body-lg text-muted">{{ __('ui.trust_lead') }}</p>
+            <p class="mt-4 max-w-lg text-body-lg text-muted">{{ __('site.about_story') }}</p>
         </div>
         {{-- Our details, laid out like the documents we ask clients for --}}
         <div class="reveal overflow-hidden rounded-2xl bg-white shadow-e3">
@@ -42,6 +53,22 @@
             <p class="border-t-2 border-dashed border-line px-6 py-5 text-sm text-muted sm:px-8">{{ __('site.licence_text') }}</p>
         </div>
     </section>
+
+    @if (config('app.sample_content'))
+        <section class="gg-container pb-16 sm:pb-24">
+            <h2 class="text-3xl font-extrabold tracking-tight text-navy sm:text-5xl">{{ __('site.about_history') }}</h2>
+            <ol class="about-route mt-12">
+                @foreach (__('site.about_milestones') as [$year, $name, $text])
+                    <li class="reveal" style="transition-delay: {{ $loop->index * 90 }}ms">
+                        <span class="about-stop" aria-hidden="true">@if ($loop->last)<x-icon name="plane" class="h-5 w-5 rtl-flip" />@endif</span>
+                        <p class="font-display text-3xl font-extrabold text-royal">{{ $year }}</p>
+                        <h3 class="mt-1 font-display text-lg font-bold text-navy">{{ $name }}</h3>
+                        <p class="mt-2 leading-relaxed text-muted">{{ $text }}</p>
+                    </li>
+                @endforeach
+            </ol>
+        </section>
+    @endif
 
     <section class="relative isolate overflow-hidden bg-navy text-white">
         <div class="hero-photos" aria-hidden="true"><x-site.photo scene="us" lazy class="is-on" /></div>
@@ -81,6 +108,23 @@
             </ul>
         </section>
     @endif
+
+    {{-- Visit the office --}}
+    <section class="gg-container">
+        <div class="grid overflow-hidden rounded-2xl bg-white shadow-e2 lg:grid-cols-2">
+            <div class="relative min-h-[16rem] overflow-hidden"><img src="{{ asset('images/photos/pk-sm.webp') }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover"></div>
+            <div class="p-7 sm:p-12">
+                <h2 class="text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">{{ __('site.office_title') }}</h2>
+                <p class="mt-4 flex items-center gap-3 text-ink"><x-icon name="pin" class="h-5 w-5 shrink-0 text-royal" />{{ $site['address'] }}</p>
+                <dl class="mt-6 divide-y divide-line border-y border-line">
+                    @foreach (__('site.office_hours') as $day => $hours)
+                        <div class="flex justify-between gap-6 py-3"><dt class="text-muted">{{ $day }}</dt><dd class="font-semibold text-navy">{{ $hours }}</dd></div>
+                    @endforeach
+                </dl>
+                <a href="{{ route('booking.create') }}" class="btn-primary mt-7">{{ __('ui.cta_book') }}</a>
+            </div>
+        </div>
+    </section>
 
     <section class="gg-container-narrow py-14 sm:py-20">
         <h2 class="mb-7 text-3xl font-extrabold tracking-tight text-navy">{{ __('ui.program_faqs') }}</h2>

@@ -430,6 +430,17 @@
     .team-member .gate { @apply bg-navy; transition: transform 0.35s var(--gg-ease); transform-origin: bottom; }
     .team-member:hover .gate { transform: scale(1.03); }
 
+    /* About */
+    .about-figure { @apply border-line; }
+    .about-figure:nth-child(even) { @apply border-s; }
+    .about-figure:nth-child(n + 3) { @apply border-t lg:border-t-0; }
+    .about-figure:nth-child(3) { @apply lg:border-s; }
+    .about-route { @apply grid lg:grid-cols-4 lg:gap-8; }
+    .about-route > li { @apply relative pb-10 ps-16 last:pb-0 lg:pb-0 lg:ps-0 lg:pt-16; }
+    .about-route > li:not(:last-child)::before { content: ''; @apply absolute bottom-0 start-5 top-5 border-s-2 border-dashed border-slate-300 lg:bottom-auto lg:start-5 lg:h-0 lg:w-[calc(100%+2rem)] lg:border-s-0 lg:border-t-2; }
+    .about-stop { @apply absolute start-0 top-0 grid h-10 w-10 place-items-center rounded-full border-4 border-marble bg-navy text-navy; }
+    .about-route > li:last-child .about-stop { @apply bg-gold-soft; }
+
     /* Guide page */
     .read-bar { @apply pointer-events-none fixed inset-x-0 top-[4.5rem] z-30 h-1; --p: 0; }
     .read-bar > i { @apply block h-full origin-left bg-gold rtl:origin-right; transform: scaleX(var(--p)); }
@@ -562,7 +573,21 @@
     .flightpath > li { @apply relative flex gap-5 sm:gap-7; }
     .flightpath-stop { @apply relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-navy font-display font-extrabold text-gold-soft ring-4 ring-marble; }
 
-    .site-header { view-transition-name: site-header; }
+    /* Solid at the top, glass once the page moves. No view-transition-name here: it stops the backdrop blur. The blur sits on a pseudo-element so the menus inside keep their own layers. */
+    .site-header::before, .site-header::after { content: ''; @apply pointer-events-none absolute inset-0 -z-10; transition: opacity 0.35s var(--gg-ease); }
+    .site-header::before { @apply border-b border-line bg-white; }
+    .site-header::after {
+        @apply opacity-0;
+        background: linear-gradient(to bottom, rgba(255, 255, 255, 0.82), rgba(232, 240, 254, 0.66));
+        -webkit-backdrop-filter: blur(16px) saturate(1.8);
+        backdrop-filter: blur(16px) saturate(1.8);
+        box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(255, 255, 255, 0.7), 0 1px 0 rgba(11, 31, 75, 0.14), 0 12px 28px -10px rgba(11, 31, 75, 0.28);
+    }
+    .site-header.is-glass::before { opacity: 0; }
+    .site-header.is-glass::after { opacity: 1; }
+    .is-glass .top-link { @apply text-navy; }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site-header.is-glass::after { background: rgba(255, 255, 255, 0.97); } }
+    @media (prefers-reduced-transparency: reduce) { .site-header.is-glass::after { background: #fff; } }
     .top-link { @apply relative inline-flex min-h-[44px] items-center gap-1 px-3 text-navy/80 transition-colors hover:text-navy; }
     .top-link::after {
         content: '';

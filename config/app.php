@@ -13,6 +13,9 @@ return [
     |
     */
 
+    // Sample figures and history on the about page. Off in production until real ones replace them in lang/*/site.php.
+    'sample_content' => (bool) env('SAMPLE_CONTENT', env('APP_ENV', 'production') !== 'production'),
+
     'name' => env('APP_NAME', 'Laravel'),
 
     /*

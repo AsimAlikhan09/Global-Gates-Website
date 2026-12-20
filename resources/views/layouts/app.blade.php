@@ -71,8 +71,9 @@
         ];
     @endphp
 
-    <header x-data="{ open: false, places: false }" @keydown.escape="open = places = false"
-            class="site-header sticky top-0 z-40 border-b border-line bg-white">
+    <header x-data="{ open: false, places: false, glass: window.scrollY > 12 }" @keydown.escape="open = places = false"
+            @scroll.window.passive="glass = window.scrollY > 12" :class="glass && 'is-glass'"
+            class="site-header sticky top-0 z-40">
         <nav class="gg-container flex h-[4.5rem] items-center justify-between gap-3" aria-label="Main">
             <x-site.logo />
 
