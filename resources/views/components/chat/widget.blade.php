@@ -48,7 +48,7 @@
             {{-- Header --}}
             <header class="gg-cover relative shrink-0 px-5 pb-5 pt-5 text-white">
                 <div class="flex items-center gap-3">
-                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl font-display text-base font-extrabold text-navy" style="background-image: var(--gg-brass)" aria-hidden="true">GG</span>
+                    <x-site.mark class="w-14 shrink-0 text-white" />
                     <div class="min-w-0 flex-1">
                         <p class="font-display text-base font-extrabold leading-tight">{{ __('ui.chat_team') }}</p>
                         <p class="mt-0.5 text-xs text-slate-200">{{ __('ui.chat_replies') }}</p>

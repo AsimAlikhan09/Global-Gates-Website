@@ -590,8 +590,7 @@
 @layer components {
     body.admin { @apply bg-[#f1f4f9]; }
     .admin-crest {
-        @apply grid h-10 w-10 shrink-0 place-items-center rounded-lg font-display text-sm font-extrabold text-navy;
-        background-image: var(--gg-brass);
+        @apply grid h-10 w-10 shrink-0 place-items-center text-white;
     }
     .avatar { @apply grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ice font-display text-sm font-bold text-royal; }
     .nav-link {

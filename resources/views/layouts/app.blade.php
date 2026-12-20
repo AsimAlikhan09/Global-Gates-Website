@@ -20,6 +20,10 @@
     <meta property="og:description" content="{{ $pageDescription }}">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:locale" content="{{ app()->getLocale() }}">
+    <meta property="og:image" content="{{ asset('images/logo-share.jpg') }}">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="864">
+    <meta property="og:image:alt" content="Global Gates Consultant">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $pageTitle }} — Global Gates Consultant">
     <meta name="twitter:description" content="{{ $pageDescription }}">
@@ -33,13 +37,14 @@
             '@type' => 'Organization',
             'name' => 'Global Gates Consultant',
             'url' => url('/'),
+            'logo' => asset('images/logo-share.jpg'),
             'description' => 'Eligibility-first visa, study and immigration consultancy with honest verdicts.',
             'areaServed' => 'PK',
             'knowsAbout' => ['Study Visa', 'Work Visa', 'Immigration', 'Citizenship'],
         ], JSON_UNESCAPED_SLASHES) !!}
     </script>
 
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/mark.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/mark.svg') }}?v=2">
     <link rel="preload" href="{{ asset('build/fonts/inter-56724408.woff2') }}" as="font" type="font/woff2" crossorigin>
     @if (app()->getLocale() === 'ur')
         <link rel="preload" href="{{ asset('build/fonts/noto-nastaliq-urdu-c1303a4a.woff2') }}" as="font" type="font/woff2" crossorigin>

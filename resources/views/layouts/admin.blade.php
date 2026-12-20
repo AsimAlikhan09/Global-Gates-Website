@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — Global Gates Admin</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/mark.svg') }}?v=2">
     <link rel="stylesheet" href="{{ asset('vendor/jquery.dataTables.min.css') }}">
     <link rel="stylesheet" href="{{ asset('build/app.css') }}?v={{ filemtime(public_path('build/app.css')) }}">
     {{-- Applied before first paint so a collapsed sidebar never flashes open. --}}
@@ -79,7 +80,7 @@
        @mouseover="showTip($event)" @focusin="showTip($event)" @mouseleave="tip = ''" @focusout="tip = ''"
        class="side invisible fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-navy text-white lg:visible lg:translate-x-0">
     <a href="{{ route('admin.dashboard') }}" data-tip="Dashboard" class="flex h-16 shrink-0 items-center gap-3 px-4">
-        <span class="admin-crest">GG</span>
+        <span class="admin-crest"><x-site.mark class="w-full" /></span>
         <span class="side-text font-display text-[15px] font-extrabold leading-tight text-white">Global Gates<span class="block font-body text-xs font-medium text-slate-300">Consultant office</span></span>
     </a>
     <nav aria-label="Admin" @scroll="tip = ''" class="side-nav flex-1 overflow-y-auto overflow-x-hidden px-3 pb-6">
@@ -140,7 +141,7 @@
         <div class="hero-photos" aria-hidden="true"><x-site.photo scene="pk" lazy class="is-on" /></div>
         <div class="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-x-10 gap-y-6 px-4 py-8 sm:px-6">
             <div class="flex items-center gap-3">
-                <span class="admin-crest">GG</span>
+                <span class="admin-crest"><x-site.mark class="w-full" /></span>
                 <p class="font-display font-extrabold leading-tight">Global Gates Consultant<span class="mt-0.5 block font-body text-sm font-normal text-slate-200">{{ now('Asia/Karachi')->format('l, j F Y') }}, Lahore</span></p>
             </div>
             <nav aria-label="Footer" class="flex flex-wrap gap-x-6 gap-y-1 text-sm">
