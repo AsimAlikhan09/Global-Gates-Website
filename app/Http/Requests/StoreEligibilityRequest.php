@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\EnquiryRules;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreEligibilityRequest extends FormRequest
 {
+    use EnquiryRules;
+
     public function authorize(): bool
     {
         return true;
@@ -17,15 +20,10 @@ class StoreEligibilityRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:120'],
-            'phone' => ['required', 'string', 'max:32'],
-            'email' => ['nullable', 'email', 'max:190'],
-            'answers' => ['nullable', 'array'],
-            'source' => ['nullable', 'string', 'max:40'],
-            'utm_source' => ['nullable', 'string', 'max:120'],
-            'utm_medium' => ['nullable', 'string', 'max:120'],
-            'utm_campaign' => ['nullable', 'string', 'max:120'],
-            'consent' => ['accepted'],
+            ...$this->contactRules(),
+            ...$this->websiteRules(),
+            'answers' => ['nullable', 'array', 'max:60'],
+            'answers.*' => ['nullable', 'string', 'max:190'],
         ];
     }
 }

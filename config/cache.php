@@ -44,6 +44,7 @@ return [
         'stories.index',
         'about',
         'services',
+        'services.show',
         'legal.privacy',
         'legal.terms',
         'legal.disclaimer',

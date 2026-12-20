@@ -2,11 +2,9 @@
 
 namespace App\Services;
 
-use App\Http\Requests\Admin\StoreFaqRequest;
-use App\Http\Requests\Admin\UpdateFaqRequest;
+use App\Http\Requests\Admin\FaqRequest;
 use App\Models\Faq;
 use App\Models\Program;
-use App\Support\ContentCache;
 
 class FaqService
 {
@@ -20,24 +18,19 @@ class FaqService
         ];
     }
 
-    public function create(StoreFaqRequest $request): Faq
+    public function create(FaqRequest $request): Faq
     {
-        ContentCache::flush();
-
         return Faq::query()->create($request->validated());
     }
 
-    public function update(UpdateFaqRequest $request, Faq $faq): Faq
+    public function update(FaqRequest $request, Faq $faq): Faq
     {
         $faq->update($request->validated());
-        ContentCache::flush();
-
         return $faq;
     }
 
     public function delete(Faq $faq): void
     {
         $faq->delete();
-        ContentCache::flush();
     }
 }

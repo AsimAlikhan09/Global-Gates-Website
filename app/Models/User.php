@@ -39,6 +39,14 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Owners and managers run the office: users, settings, exports and archiving.
+     */
+    public function managesOffice(): bool
+    {
+        return $this->isOwner() || $this->role === 'manager';
+    }
+
     public function isOwner(): bool
     {
         return $this->role === 'owner';

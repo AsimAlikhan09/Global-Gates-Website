@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Country;
 use App\Models\Post;
 use App\Models\Program;
+use App\Models\Service;
 use App\Support\ContentCache;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -29,9 +30,10 @@ class SitemapService
     private function data(): array
     {
         return [
-            'countries' => Country::query()->active()->ordered()->select(['id', 'slug'])->get(),
-            'programs' => Program::query()->active()->select(['id', 'slug'])->orderBy('sort_order')->get(),
-            'posts' => Post::query()->published()->select(['id', 'slug', 'published_at'])->orderByDesc('published_at')->get(),
+            'services' => Service::query()->active()->ordered()->select(['id', 'slug', 'updated_at'])->get(),
+            'countries' => Country::query()->active()->ordered()->select(['id', 'slug', 'updated_at'])->get(),
+            'programs' => Program::query()->active()->select(['id', 'slug', 'updated_at'])->orderBy('sort_order')->get(),
+            'posts' => Post::query()->published()->select(['id', 'slug', 'updated_at'])->orderByDesc('published_at')->get(),
         ];
     }
 }

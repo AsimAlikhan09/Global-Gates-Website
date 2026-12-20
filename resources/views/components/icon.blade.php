@@ -4,6 +4,9 @@
     // 24px grid, 1.75 stroke, round caps, currentColor. Inline SVG only (no icon font).
     $paths = [
         'globe' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/>',
+        'wallet' => '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5V17a2 2 0 0 0 2 2h14V8H6"/><path d="M20 11.5h-4a2 2 0 0 0 0 4h4"/>',
+        'handshake' => '<circle cx="8" cy="9" r="2.6"/><circle cx="16" cy="9" r="2.6"/><path d="M3 19c0-3 2.2-5 5-5s5 2 5 5M14.5 14.2c3.600-.8 6.500 1.500 6.500 4.800"/>',
+        'settings' => '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
         'passport' => '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.4"/><path d="M8.5 16.5h7M9 6.5h6"/>',
         'stamp' => '<path d="M9 11a3 3 0 1 1 6 0c0 1.2-.7 1.9-1.3 2.6-.4.4-.7.9-.7 1.4h-2c0-.5-.3-1-.7-1.4C9.7 12.9 9 12.2 9 11Z"/><path d="M6 18h12M5 21h14"/>',
         'plane' => '<path d="M21.5 12c0-1-1.2-1.6-2.4-1.6h-4.6L9.8 3.5H7.9l1.9 6.9H5.6L4 8.2H2.5l1 3.8-1 3.8H4l1.6-2.2h4.2l-1.9 6.9h1.9l4.7-6.9h4.6c1.2 0 2.4-.6 2.4-1.6Z"/>',

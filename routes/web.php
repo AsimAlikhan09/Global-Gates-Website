@@ -33,7 +33,8 @@ Route::get('/eligibility/{program:slug}/result/{lead}', [EligibilityController::
     ->name('eligibility.result');
 
 Route::get('/about', AboutController::class)->name('about');
-Route::get('/services', ServiceController::class)->name('services');
+Route::get('/services', [ServiceController::class, 'index'])->name('services');
+Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
 Route::get('/success-stories', StoryController::class)->name('stories.index');
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
@@ -45,6 +46,9 @@ Route::post('/contact', [ContactController::class, 'store'])
     ->name('contact.store');
 
 Route::get('/book', [BookingController::class, 'create'])->name('booking.create');
+Route::get('/book/slots', [BookingController::class, 'slots'])
+    ->middleware('throttle:60,1')
+    ->name('booking.slots');
 Route::post('/book', [BookingController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('booking.store');
@@ -63,7 +67,7 @@ Route::get('/legal/privacy', [LegalController::class, 'privacy'])->name('legal.p
 Route::get('/legal/terms', [LegalController::class, 'terms'])->name('legal.terms');
 Route::get('/legal/disclaimer', [LegalController::class, 'disclaimer'])->name('legal.disclaimer');
 
-Route::get('/lang/{locale}', LocaleController::class)->name('lang.switch');
+Route::get('/lang/{locale}', LocaleController::class)->whereIn('locale', ['en', 'ur'])->name('lang.switch');
 
 // Unknown addresses go through the web middleware too, so the 404 page keeps the visitor's language.
 Route::fallback(fn () => abort(404));

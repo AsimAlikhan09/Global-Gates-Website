@@ -287,6 +287,21 @@
     0%, 100% { opacity: 0.35; transform: scale(1); }
     50% { opacity: 0.1; transform: scale(2.1); }
 }
+@keyframes entry-left { to { transform: rotateY(98deg); } }
+@keyframes entry-right { to { transform: rotateY(-98deg); } }
+@keyframes entry-view { from { opacity: 0; transform: scale(1.12); } to { opacity: 1; transform: none; } }
+@keyframes entry-glow { 0% { opacity: 1; } 35% { opacity: 1; } to { opacity: 0; } }
+@keyframes entry-sheen { from { transform: translateX(-120%); } to { transform: translateX(260%); } }
+@keyframes entry-bloom { 0%, 100% { opacity: 0; } 47%, 55% { opacity: 1; } }
+@keyframes entry-travel { to { transform: scale(9); } }
+@keyframes entry-name { 0% { opacity: 0; transform: translateY(14px); } 25%, 70% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-20px); } }
+@keyframes entry-plane { 0% { opacity: 0; transform: translateY(6vh) scale(0.08); } 12% { opacity: 1; } 55% { transform: translate(1vw, -4vh) scale(0.5) rotate(6deg); } 85% { opacity: 1; } to { opacity: 0; transform: translate(34vw, -78vh) scale(4.5) rotate(24deg); } }
+@keyframes entry-stars { from { opacity: 0.35; } }
+@keyframes entry-lamp { from { opacity: 0; } }
+@keyframes entry-done { to { visibility: hidden; } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes route-dot { 0% { offset-distance: 0%; opacity: 0; } 12%, 85% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes step-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes tip-in { from { opacity: 0; transform: translate(-4px, -50%); } }
@@ -418,6 +433,51 @@
     .flight-fixed .flight-track { @apply mb-7; }
     .flight-stop.is-last .flight-label { @apply end-0 start-auto text-end; }
     .flight-fixed .flight-plane { animation: plane-in 1.4s var(--gg-ease) both; }
+
+    /* ---- Services and packages ---------------------------------------- */
+    .service-tiles { @apply grid gap-px overflow-hidden rounded-2xl bg-line shadow-e2 sm:grid-cols-2 lg:grid-cols-4; }
+    .service-tile { @apply relative flex flex-col bg-white p-7 transition-colors duration-200 hover:bg-ice; }
+    .packages { @apply grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3; }
+    .package { @apply relative flex flex-col rounded-2xl bg-white text-navy shadow-e2; }
+    .package-text { @apply text-muted; }
+    .package-tick { @apply text-emerald-600; }
+    .package-stub { @apply relative border-t-2 border-dashed border-line; }
+    .package-stub::before, .package-stub::after { content: ''; @apply absolute -top-3 h-6 w-6 rounded-full bg-marble; }
+    .package-stub::before { @apply -start-3; }
+    .package-stub::after { @apply -end-3; }
+    .package.is-featured { @apply bg-navy text-white shadow-e3; }
+    .is-featured .package-text { @apply text-slate-200; }
+    .is-featured .package-tick { @apply text-gold-soft; }
+    .is-featured .package-stub { @apply border-white/30; }
+
+    .chips { @apply flex gap-2 overflow-x-auto; scrollbar-width: none; }
+    .chips > a { @apply inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-white px-5 text-sm font-semibold text-navy shadow-e1 transition hover:bg-ice; }
+    .chips > a[aria-current] { @apply bg-gold-soft; }
+    .choice.is-closed { @apply pointer-events-none border-transparent bg-slate-100 text-slate-500 line-through; }
+    .lang-toggle { font-family: 'Segoe UI', 'Noto Sans Arabic', Tahoma, Arial, sans-serif; }
+
+    /* ---- The opening gate ---------------------------------------------- */
+    .entry { @apply hidden; }
+    .gate-in .entry { --k: max(100vw / 1600, 100vh / 1000); @apply fixed inset-0 z-[100] block cursor-pointer overflow-hidden; animation: entry-done 0.01s linear 3.55s forwards; }
+    .gate-in:not(.gate-ready) .entry, .gate-in:not(.gate-ready) .entry * { animation-play-state: paused !important; }
+    .entry-scene { @apply absolute inset-0 bg-navy; animation: entry-travel 1.5s cubic-bezier(0.6, 0, 0.85, 0.35) 1.75s both, entry-done 0.01s linear 3.1s forwards; }
+    .entry-wall { @apply absolute inset-0 h-full w-full max-w-none object-cover; }
+    .entry-gate { @apply absolute left-1/2 top-1/2 overflow-hidden; width: calc(var(--k) * 320); height: calc(var(--k) * 540); margin: calc(var(--k) * -270) 0 0 calc(var(--k) * -160); border-radius: 999px 999px 0 0; perspective: calc(var(--k) * 700); }
+    .entry-view { @apply absolute inset-0 h-full w-full object-cover; animation: entry-view 0.25s ease-out calc(1.05s + var(--t) * 0.48s) both; }
+    .entry-glow { @apply absolute inset-0; background: radial-gradient(70% 55% at 50% 60%, #fff6d6, rgba(255, 226, 140, 0.75) 45%, rgba(227, 197, 103, 0.25)); animation: entry-glow 1.2s ease-out 0.7s both; }
+    .entry-rays { @apply absolute -inset-1/2; background: repeating-conic-gradient(from 4deg at 50% 60%, rgba(255, 240, 190, 0.4) 0 5deg, transparent 8deg 17deg); -webkit-mask-image: radial-gradient(circle, transparent 6%, #000 28%, transparent 62%); mask-image: radial-gradient(circle, transparent 6%, #000 28%, transparent 62%); animation: entry-glow 1.5s ease-out 0.7s both; }
+    .entry-sheen { @apply absolute inset-y-0 left-0 w-1/2; background: linear-gradient(100deg, transparent 37%, rgba(255, 255, 255, 0.75), transparent 63%); animation: entry-sheen 0.6s ease-in-out 0.1s both; }
+    .entry-door { @apply absolute inset-y-0 h-full w-1/2 max-w-none; }
+    .entry-door-left { @apply left-0; transform-origin: left; animation: entry-left 1.1s cubic-bezier(0.65, 0, 0.2, 1) 0.6s both; }
+    .entry-door-right { @apply right-0; transform-origin: right; animation: entry-right 1.1s cubic-bezier(0.65, 0, 0.2, 1) 0.6s both; }
+    .entry-name { @apply absolute inset-x-0 text-center font-display font-extrabold text-gold-soft; top: calc(50% - var(--k) * 410); font-size: max(1.75rem, var(--k) * 54); line-height: 1; animation: entry-name 1.75s ease-in-out both; }
+    .entry-view:first-child { animation: none; }
+    .entry-bloom { @apply absolute inset-0; background: radial-gradient(circle at 50% 52%, #fffdf5 20%, #fff0bd 55%, #f0d58a); animation: entry-bloom 0.85s ease-in-out 2.7s both; }
+    .entry-plane { @apply absolute left-1/2 top-1/2; width: 8rem; margin: -4rem 0 0 -4rem; animation: entry-plane 1.35s cubic-bezier(0.55, 0, 0.9, 0.5) 1.3s both; }
+    .entry-stars { animation: entry-stars 1.6s ease-in-out infinite alternate; }
+    .entry-lamps > * { animation: entry-lamp 0.35s ease-out both; }
+    .entry-lamps > :nth-child(n + 3) { animation-delay: 0.15s; }
+    .entry-lamps > :nth-child(n + 5) { animation-delay: 0.3s; }
 
     /* Photo gates that carry copy */
     .arch-card { @apply relative h-[26rem] overflow-hidden text-white; border-radius: 999px 999px 0.75rem 0.75rem; }
@@ -682,6 +742,35 @@
     .filter-bar { @apply mb-4 flex flex-wrap gap-3; }
     .filter-bar > * { flex: 1 1 8rem; }
     .filter-bar > div { @apply flex gap-2; flex-basis: 14rem; }
+    /* Forms */
+    .ctl-bad { @apply border-rose-500; }
+    .switch { @apply relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-slate-300 transition-colors checked:bg-royal; }
+    .switch:checked { background-image: none; }
+    .switch::after { content: ''; @apply absolute start-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform; }
+    .switch:checked::after { transform: translateX(1.25rem); }
+    .pick { @apply grid h-12 w-12 cursor-pointer place-items-center rounded-lg border border-line text-muted transition hover:border-royal hover:text-royal; }
+    .pick > input { @apply sr-only; }
+    .pick:has(:checked) { @apply border-royal bg-royal text-white; }
+    .pick:has(:focus-visible) { @apply ring-4 ring-royal/20; }
+    .pick-photo { @apply relative h-24 w-[4.5rem] border-2 border-transparent bg-ice text-navy; border-radius: 999px 999px 0.5rem 0.5rem; }
+    .pick-photo:has(:checked) { @apply border-gold bg-ice text-navy; box-shadow: 0 0 0 3px var(--gg-gold); }
+
+    .editor { @apply rounded-xl border border-slate-300 focus-within:border-royal focus-within:ring-4 focus-within:ring-royal/10; }
+    .editor-bad { @apply border-rose-500; }
+    .editor-bar { @apply sticky top-16 z-10 flex flex-wrap gap-0.5 rounded-t-xl border-b border-line bg-marble p-1.5; }
+    .editor-bar > button { @apply min-h-[36px] rounded-md px-3 text-sm text-navy transition hover:bg-white; }
+    .editor-page { @apply min-h-[24rem] max-w-none p-5 outline-none sm:p-7; }
+    .editor-html { @apply block w-full resize-y rounded-b-xl border-0 p-5 font-mono text-sm outline-none; }
+
+    .stage-tabs { @apply panel mb-4 flex overflow-x-auto p-1.5; }
+    .stage-tabs > button { @apply flex min-h-[52px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-medium text-muted transition hover:bg-ice hover:text-navy; }
+    .stage-tabs strong { @apply font-display text-base tabular-nums text-navy; }
+    .stage-tabs > [aria-pressed='true'], .stage-tabs > [aria-pressed='true'] strong { @apply bg-navy text-white; }
+
+    .chart-bar { animation: grow-y 0.6s var(--gg-ease) var(--d, 0ms) backwards; transform-origin: bottom; }
+    .grow-x { animation: grow-x 0.8s var(--gg-ease) 0.2s backwards; transform-origin: left; }
+    .route-dot { opacity: 0; offset-rotate: 0deg; animation: route-dot 2.6s ease-in-out calc(1.5s + var(--d)) 2; }
+
     .ctl-label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
     .abtn {
         @apply inline-flex min-h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition;
@@ -723,7 +812,7 @@
                     linear-gradient(#94a3b8, #94a3b8) bottom / 100% 1px no-repeat;
     }
     .chart-col { @apply relative flex h-full flex-1 items-end justify-center hover:bg-royal/5; }
-    .chart-bar { @apply flex w-1/2 max-w-[24px] flex-col gap-0.5 overflow-hidden rounded-t-[4px]; }
+    .chart-bar { @apply flex w-1/2 max-w-[24px] flex-col-reverse gap-0.5 overflow-hidden rounded-t-[4px]; }
     .chart-tip { @apply pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded-lg bg-navy px-3 py-2 text-xs leading-5 text-white; }
     .chart-col:hover .chart-tip { @apply block; }
 

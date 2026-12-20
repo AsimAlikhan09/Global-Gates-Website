@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Enums\LeadStatus;
+use App\Enums\LeadSource;
 use App\Http\Requests\StoreContactRequest;
 use App\Models\Faq;
 use App\Models\Lead;
@@ -11,9 +11,12 @@ use App\Models\Story;
 use App\Models\TeamMember;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 
 class ContentService
 {
+    public function __construct(private LeadService $leads) {}
+
     /**
      * The team members shown on the about page, in display order.
      */
@@ -49,15 +52,27 @@ class ContentService
     }
 
     /**
-     * Paginated published blog posts, newest first.
+     * Paginated published blog posts, newest first, optionally of one category.
      */
-    public function posts(int $perPage): LengthAwarePaginator
+    public function posts(int $perPage, ?string $category = null): LengthAwarePaginator
     {
         return Post::query()
             ->published()
+            ->when($category, function ($q, $category) {
+                $q->where('posts.category', $category);
+            })
             ->orderByDesc('published_at')
-            ->select(['id', 'title', 'slug', 'excerpt', 'published_at', 'meta'])
-            ->paginate($perPage);
+            ->select(['id', 'title', 'slug', 'category', 'excerpt', 'cover', 'published_at', 'meta'])
+            ->paginate($perPage)
+            ->appends('category', $category);
+    }
+
+    /**
+     * Categories that have at least one published article.
+     */
+    public function postCategories(): SupportCollection
+    {
+        return Post::query()->published()->whereNotNull('posts.category')->distinct()->orderBy('posts.category')->pluck('posts.category');
     }
 
     /**
@@ -68,9 +83,11 @@ class ContentService
         return Post::query()
             ->published()
             ->whereKeyNot($post->id)
+            // Same category first, then the newest.
+            ->orderByRaw('CASE WHEN posts.category = ? THEN 0 ELSE 1 END', [$post->category])
             ->orderByDesc('published_at')
             ->limit($limit)
-            ->get(['id', 'title', 'slug', 'excerpt', 'published_at', 'meta']);
+            ->get(['id', 'title', 'slug', 'category', 'excerpt', 'cover', 'published_at', 'meta']);
     }
 
     /**
@@ -116,13 +133,10 @@ class ContentService
      */
     public function contact(StoreContactRequest $request): Lead
     {
-        return Lead::query()->create([
-            'name' => $request->validated('name'),
-            'phone' => $request->validated('phone'),
-            'email' => $request->validated('email'),
-            'answers' => ['message' => $request->validated('message')],
-            'status' => LeadStatus::New,
-            'source' => 'contact',
-        ]);
+        return $this->leads->capture(
+            $request->safe()->only(['name', 'phone', 'email', 'service_id', 'package_id', 'utm_source', 'utm_medium', 'utm_campaign'])
+                + ['answers' => ['message' => $request->validated('message')]],
+            LeadSource::Contact,
+        );
     }
 }

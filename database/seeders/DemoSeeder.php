@@ -15,6 +15,7 @@ use App\Models\Lead;
 use App\Models\Program;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 
 /**
  * Demo operational data so the admin panel, lead pipeline and case tracker
@@ -59,63 +60,59 @@ class DemoSeeder extends Seeder
         $csep = Program::query()->where('slug', 'csep')->value('id');
         $usa = Program::query()->where('slug', 'eb2-niw')->value('id');
 
-        $rows = [
-            ['Ali Raza', '+92 300 1111111', 'ali.raza@example.com', $aewv, 90, LeadBand::Strong, LeadStatus::New, 'eligibility', 0],
-            ['Maria Sheikh', '+92 300 2222222', 'maria.sheikh@example.com', $csep, 70, LeadBand::Strong, LeadStatus::Contacted, 'eligibility', 1],
-            ['Imran Iqbal', '+92 300 3333333', 'imran.iqbal@example.com', $aewv, 50, LeadBand::Possible, LeadStatus::Consultation, 'booking', 3],
-            ['Nadia Aslam', '+92 300 4444444', 'nadia.aslam@example.com', $usa, 50, LeadBand::Possible, LeadStatus::Documents, 'contact', 6],
-            ['Kamran Yousaf', '+92 300 5555555', 'kamran.yousaf@example.com', $csep, 30, LeadBand::NotYet, LeadStatus::New, 'eligibility', 1],
-            ['Sana Tariq', '+92 300 6666666', 'sana.tariq@example.com', $aewv, 80, LeadBand::Strong, LeadStatus::Submitted, 'eligibility', 9],
-            ['Bilal Nawaz', '+92 300 7777777', 'bilal.nawaz@example.com', $usa, 60, LeadBand::Possible, LeadStatus::Decision, 'contact', 12],
-            ['Hina Riaz', '+92 300 8888888', 'hina.riaz@example.com', null, 20, LeadBand::NotYet, LeadStatus::Closed, 'eligibility', 12],
-        ];
+        $this->lead($ownerId, 'Ali Raza', '+92 300 1111111', 'ali.raza@example.com', $aewv, 90, LeadBand::Strong, LeadStatus::New, 'eligibility', 0);
+        $this->lead($ownerId, 'Maria Sheikh', '+92 300 2222222', 'maria.sheikh@example.com', $csep, 70, LeadBand::Strong, LeadStatus::Contacted, 'eligibility', 1);
+        $this->lead($ownerId, 'Imran Iqbal', '+92 300 3333333', 'imran.iqbal@example.com', $aewv, 50, LeadBand::Possible, LeadStatus::Consultation, 'booking', 3);
+        $this->lead($ownerId, 'Nadia Aslam', '+92 300 4444444', 'nadia.aslam@example.com', $usa, 50, LeadBand::Possible, LeadStatus::Documents, 'contact', 6);
+        $this->lead($ownerId, 'Kamran Yousaf', '+92 300 5555555', 'kamran.yousaf@example.com', $csep, 30, LeadBand::NotYet, LeadStatus::New, 'eligibility', 1);
+        $this->lead($ownerId, 'Sana Tariq', '+92 300 6666666', 'sana.tariq@example.com', $aewv, 80, LeadBand::Strong, LeadStatus::Submitted, 'eligibility', 9);
+        $this->lead($ownerId, 'Bilal Nawaz', '+92 300 7777777', 'bilal.nawaz@example.com', $usa, 60, LeadBand::Possible, LeadStatus::Decision, 'contact', 12);
+        $this->lead($ownerId, 'Hina Riaz', '+92 300 8888888', 'hina.riaz@example.com', null, 20, LeadBand::NotYet, LeadStatus::Closed, 'eligibility', 12);
+    }
 
-        foreach ($rows as $row) {
-            $lead = Lead::query()->create([
-                'name' => $row[0],
-                'phone' => $row[1],
-                'email' => $row[2],
-                'program_id' => $row[3],
-                'form_version' => 1,
-                'score' => $row[4],
-                'band' => $row[5],
-                'status' => $row[6],
-                'source' => $row[7],
-                'assigned_to' => $ownerId,
-                'answers' => ['demo' => true, 'note' => 'Seeded demo lead'],
-                'utm_source' => 'demo',
-            ]);
+    private function lead(?int $ownerId, string $name, string $phone, string $email, ?int $programId, int $score, LeadBand $band, LeadStatus $status, string $source, int $daysAgo): void
+    {
+        $lead = Lead::query()->create([
+            'name' => $name,
+            'phone' => $phone,
+            'email' => $email,
+            'program_id' => $programId,
+            'form_version' => 1,
+            'score' => $score,
+            'band' => $band,
+            'status' => $status,
+            'source' => $source,
+            'assigned_to' => $ownerId,
+            'answers' => ['demo' => true, 'note' => 'Seeded demo lead'],
+            'utm_source' => 'demo',
+        ]);
 
-            $lead->forceFill(['created_at' => now()->subDays($row[8])])->save();
+        $lead->forceFill(['created_at' => now()->subDays($daysAgo)])->save();
 
-            $lead->notes()->create([
-                'user_id' => $ownerId,
-                'note' => 'Demo note: initial contact attempted, awaiting client reply.',
-                'follow_up_at' => now()->addDays(2),
-            ]);
-        }
+        $lead->notes()->create([
+            'user_id' => $ownerId,
+            'note' => 'Demo note: initial contact attempted, awaiting client reply.',
+            'follow_up_at' => now()->addDays(2),
+        ]);
     }
 
     private function consultations(): void
     {
         $leads = Lead::query()->orderBy('id')->limit(3)->get(['id']);
 
-        $slots = [
-            [$leads[0]->id ?? null, now()->addDay()->setTime(10, 0), ConsultationMode::Online, ConsultationStatus::Pending],
-            [$leads[1]->id ?? null, now()->addDay()->setTime(14, 0), ConsultationMode::Office, ConsultationStatus::Confirmed],
-            [$leads[2]->id ?? null, now()->addDays(2)->setTime(11, 0), ConsultationMode::Online, ConsultationStatus::Completed],
-        ];
+        $this->consultation($leads[0]->id ?? null, now()->addDay()->setTime(10, 0), ConsultationMode::Online, ConsultationStatus::Pending);
+        $this->consultation($leads[1]->id ?? null, now()->addDay()->setTime(14, 0), ConsultationMode::Office, ConsultationStatus::Confirmed);
+        $this->consultation($leads[2]->id ?? null, now()->addDays(2)->setTime(11, 0), ConsultationMode::Online, ConsultationStatus::Completed);
+    }
 
-        foreach ($slots as $slot) {
-            if ($slot[0] === null) {
-                continue;
-            }
-
+    private function consultation(?int $leadId, Carbon $slot, ConsultationMode $mode, ConsultationStatus $status): void
+    {
+        if ($leadId !== null) {
             Consultation::query()->create([
-                'lead_id' => $slot[0],
-                'slot_at' => $slot[1],
-                'mode' => $slot[2],
-                'status' => $slot[3],
+                'lead_id' => $leadId,
+                'slot_at' => $slot,
+                'mode' => $mode,
+                'status' => $status,
                 'notes' => 'Demo consultation record.',
             ]);
         }
@@ -123,46 +120,44 @@ class DemoSeeder extends Seeder
 
     private function cases(?int $ownerId): void
     {
-        $stageIds = CaseStage::query()->whereNull('program_id')->ordered()->pluck('id')->all();
-        $aewv = Program::query()->where('slug', 'aewv')->value('id');
+        $this->caseFile($ownerId, 'GG-DEMO-0001', LeadStatus::Documents, CaseStatus::InProgress, 1);
+        $this->caseFile($ownerId, 'GG-DEMO-0002', LeadStatus::Submitted, CaseStatus::Open, 2);
+        $this->caseFile($ownerId, 'GG-DEMO-0003', LeadStatus::Decision, CaseStatus::Decided, 3);
+    }
 
-        $rows = [
-            ['GG-DEMO-0001', LeadStatus::Documents, CaseStatus::InProgress, 1],
-            ['GG-DEMO-0002', LeadStatus::Submitted, CaseStatus::Open, 2],
-            ['GG-DEMO-0003', LeadStatus::Decision, CaseStatus::Decided, 3],
-        ];
+    private function caseFile(?int $ownerId, string $code, LeadStatus $leadStatus, CaseStatus $status, int $stagesDone): void
+    {
+        $lead = Lead::query()->where('status', $leadStatus)->first();
 
-        foreach ($rows as $row) {
-            $lead = Lead::query()->where('status', $row[1])->first();
-
-            if ($lead === null) {
-                continue;
-            }
-
-            $caseFile = CaseFile::query()->create([
-                'lead_id' => $lead->id,
-                'program_id' => $lead->program_id ?? $aewv,
-                'case_code' => $row[0],
-                'stage_id' => $stageIds[$row[3]] ?? null,
-                'status' => $row[2],
-            ]);
-
-            $caseFile->updates()->create([
-                'stage_id' => $stageIds[0] ?? null,
-                'message' => 'Your case has been opened and your documents are being reviewed.',
-            ]);
-            $caseFile->updates()->create([
-                'stage_id' => $caseFile->stage_id,
-                'message' => 'Demo update: your file has moved to the current stage.',
-            ]);
-
-            ActivityLog::query()->create([
-                'user_id' => $ownerId,
-                'subject_type' => $caseFile->getMorphClass(),
-                'subject_id' => $caseFile->getKey(),
-                'action' => 'case.opened',
-                'changes' => ['case_code' => $caseFile->case_code],
-            ]);
+        if ($lead === null) {
+            return;
         }
+
+        $stages = CaseStage::query()->whereNull('program_id')->ordered();
+
+        $caseFile = CaseFile::query()->create([
+            'lead_id' => $lead->id,
+            'program_id' => $lead->program_id ?? Program::query()->where('slug', 'aewv')->value('id'),
+            'case_code' => $code,
+            'stage_id' => $stages->clone()->skip($stagesDone)->value('id'),
+            'status' => $status,
+        ]);
+
+        $caseFile->updates()->create([
+            'stage_id' => $stages->clone()->value('id'),
+            'message' => 'Your case has been opened and your documents are being reviewed.',
+        ]);
+        $caseFile->updates()->create([
+            'stage_id' => $caseFile->stage_id,
+            'message' => 'Demo update: your file has moved to the current stage.',
+        ]);
+
+        ActivityLog::query()->create([
+            'user_id' => $ownerId,
+            'subject_type' => $caseFile->getMorphClass(),
+            'subject_id' => $caseFile->getKey(),
+            'action' => 'case.opened',
+            'changes' => ['case_code' => $caseFile->case_code],
+        ]);
     }
 }

@@ -4,19 +4,20 @@ namespace App\Services;
 
 use App\Enums\ChatSender;
 use App\Enums\ChatStatus;
-use App\Enums\LeadStatus;
+use App\Enums\LeadSource;
 use App\Events\ChatMessageSent;
 use App\Http\Requests\Admin\ReplyChatRequest;
 use App\Http\Requests\Chat\StartChatRequest;
 use App\Http\Requests\Chat\StoreChatMessageRequest;
 use App\Models\ChatConversation;
 use App\Models\ChatMessage;
-use App\Models\Lead;
+use App\Models\Program;
+use App\Models\Service;
 use Illuminate\Support\Str;
 
 class ChatService
 {
-    public function __construct(private ActivityService $activity) {}
+    public function __construct(private ActivityService $activity, private LeadService $leads) {}
 
     /**
      * Open a conversation from the visitor widget: a lead (source "chat")
@@ -24,13 +25,16 @@ class ChatService
      */
     public function start(StartChatRequest $request): ChatConversation
     {
-        $lead = Lead::query()->create([
+        $page = Str::of((string) $request->validated('started_from'))->before('?');
+
+        // A chat opened on a service or programme page is an enquiry about that page.
+        $lead = $this->leads->capture([
             'name' => $request->validated('name'),
             'phone' => $request->validated('phone'),
             'answers' => ['message' => $request->validated('message')],
-            'status' => LeadStatus::New,
-            'source' => 'chat',
-        ]);
+            'service_id' => Service::query()->where('slug', $page->match('~/services/([^/]+)~')->toString())->value('id'),
+            'program_id' => Program::query()->where('slug', $page->match('~/(?:programs|eligibility)/([^/]+)~')->toString())->value('id'),
+        ], LeadSource::Chat);
 
         $conversation = ChatConversation::query()->create([
             'uuid' => (string) Str::uuid(),

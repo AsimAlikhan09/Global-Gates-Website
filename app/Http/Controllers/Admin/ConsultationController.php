@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\ResponseHelper;
 use App\DataTables\ConsultationDataTable;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateConsultationRequest;
@@ -37,6 +38,6 @@ class ConsultationController extends Controller
     {
         $this->booking->updateStatus($request, $consultation);
 
-        return redirect()->route('admin.consultations.index')->with('status', 'Consultation updated.');
+        return ResponseHelper::redirect('admin.consultations.index', 'Consultation updated.');
     }
 }

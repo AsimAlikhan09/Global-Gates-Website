@@ -12,5 +12,6 @@ class DatabaseSeeder extends Seeder
         $this->call(CatalogSeeder::class);
         $this->call(ContentSeeder::class);
         $this->call(DemoSeeder::class);
+        $this->call(ServiceSeeder::class);
     }
 }

@@ -11,9 +11,13 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EligibilityFormController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\LeadController;
+use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProgramController;
+use App\Http\Controllers\Admin\ServiceController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StoryController;
+use App\Http\Controllers\Admin\TeamMemberController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,11 +33,16 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/', DashboardController::class)->name('dashboard');
 
-    Route::get('leads', [LeadController::class, 'index'])->name('leads.index');
     Route::get('leads/datatable', [LeadController::class, 'datatable'])->name('leads.datatable');
-    Route::get('leads/{lead}', [LeadController::class, 'show'])->name('leads.show');
-    Route::patch('leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
+    Route::middleware('can:manage-office')->group(function () {
+        Route::get('leads/export', [LeadController::class, 'export'])->name('leads.export');
+        Route::delete('leads/{lead}', [LeadController::class, 'destroy'])->name('leads.destroy');
+    });
+    Route::resource('leads', LeadController::class)->except('destroy');
     Route::post('leads/{lead}/notes', [LeadController::class, 'storeNote'])->name('leads.notes.store');
+    Route::patch('leads/{lead}/notes/{note}/done', [LeadController::class, 'completeNote'])
+        ->scopeBindings()
+        ->name('leads.notes.done');
 
     Route::get('consultations/datatable', [ConsultationController::class, 'datatable'])->name('consultations.datatable');
     Route::resource('consultations', ConsultationController::class)->only(['index', 'edit', 'update']);
@@ -46,6 +55,12 @@ Route::middleware('auth')->group(function () {
         ->except('show')
         ->parameters(['case-stages' => 'caseStage']);
 
+    Route::get('services/datatable', [ServiceController::class, 'datatable'])->name('services.datatable');
+    Route::resource('services', ServiceController::class)->except('show');
+
+    Route::get('packages/datatable', [PackageController::class, 'datatable'])->name('packages.datatable');
+    Route::resource('packages', PackageController::class)->except('show');
+
     Route::get('countries/datatable', [CountryController::class, 'datatable'])->name('countries.datatable');
     Route::resource('countries', CountryController::class)->except('show');
 
@@ -56,6 +71,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('eligibility-forms', EligibilityFormController::class)->except('show');
 
     Route::get('posts/datatable', [PostController::class, 'datatable'])->name('posts.datatable');
+    Route::get('posts/{post}/preview', [PostController::class, 'preview'])->name('posts.preview');
     Route::resource('posts', PostController::class)->except('show');
 
     Route::get('stories/datatable', [StoryController::class, 'datatable'])->name('stories.datatable');
@@ -63,6 +79,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('faqs/datatable', [FaqController::class, 'datatable'])->name('faqs.datatable');
     Route::resource('faqs', FaqController::class)->except('show');
+
+    Route::get('team/datatable', [TeamMemberController::class, 'datatable'])->name('team.datatable');
+    Route::resource('team', TeamMemberController::class)->except('show')->parameters(['team' => 'member']);
 
     Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
     Route::get('activity-logs/datatable', [ActivityLogController::class, 'datatable'])->name('activity-logs.datatable');
@@ -75,7 +94,10 @@ Route::middleware('auth')->group(function () {
     Route::post('chat/{conversation}/read', [ChatController::class, 'read'])->name('chat.read');
     Route::post('chat/{conversation}/close', [ChatController::class, 'close'])->name('chat.close');
 
-    Route::middleware('role:owner,manager')->group(function () {
+    Route::middleware('can:manage-office')->group(function () {
+        Route::get('settings', [SettingController::class, 'edit'])->name('settings.index');
+        Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+
         Route::get('users/datatable', [UserController::class, 'datatable'])->name('users.datatable');
         Route::resource('users', UserController::class)->except('show');
     });

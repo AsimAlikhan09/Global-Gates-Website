@@ -16,7 +16,7 @@ class Lead extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'name', 'phone', 'email', 'program_id', 'form_version', 'score', 'band', 'answers',
+        'name', 'phone', 'email', 'program_id', 'service_id', 'package_id', 'form_version', 'score', 'band', 'answers',
         'status', 'source', 'assigned_to', 'utm_source', 'utm_medium', 'utm_campaign',
     ];
 
@@ -30,9 +30,32 @@ class Lead extends Model
         ];
     }
 
+    /**
+     * The last ten digits of a phone number, whatever way it was typed.
+     */
+    public static function phoneKey(string $phone): string
+    {
+        return substr(preg_replace('/\D/', '', $phone), -10);
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(fn (self $lead) => $lead->phone_key = self::phoneKey((string) $lead->phone));
+    }
+
     public function program(): BelongsTo
     {
         return $this->belongsTo(Program::class);
+    }
+
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(Service::class);
+    }
+
+    public function package(): BelongsTo
+    {
+        return $this->belongsTo(Package::class);
     }
 
     public function assignee(): BelongsTo

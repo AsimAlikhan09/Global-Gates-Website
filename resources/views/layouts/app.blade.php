@@ -4,26 +4,32 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     @php
-        $pageTitle = trim($__env->yieldContent('title')) ?: 'Visa, Study & Immigration Consultants';
-        $pageDescription = trim($__env->yieldContent('meta_description'))
-            ?: 'Know before you apply. Check your visa eligibility in 3 minutes, free — New Zealand, Ireland, Australia and the USA.';
+        $isUrdu = app()->getLocale() === 'ur';
+        $pageTitle = html_entity_decode(trim($__env->yieldContent('title')), ENT_QUOTES) ?: __('site.home_meta_title');
+        $pageDescription = html_entity_decode(trim($__env->yieldContent('meta_description')), ENT_QUOTES) ?: __('site.home_meta');
+        $shareImage = trim($__env->yieldContent('og_image')) ?: asset('images/logo-share.jpg');
+        $path = request()->getPathInfo() === '/' ? '' : request()->getPathInfo();
+        $siteRoot = request()->attributes->get('site_root', url('/'));
     @endphp
 
     <title>{{ $pageTitle }} — Global Gates Consultant</title>
     <meta name="description" content="{{ $pageDescription }}">
     <link rel="canonical" href="{{ trim($__env->yieldContent('canonical')) ?: url()->current() }}">
-    <meta name="robots" content="@yield('robots', 'index,follow')">
+    <meta name="robots" content="@yield('robots', 'index,follow,max-image-preview:large')">
+    @if (! Str::contains($__env->yieldContent('robots'), 'noindex'))
+        <link rel="alternate" hreflang="en" href="{{ $siteRoot.($path ?: '/') }}">
+        <link rel="alternate" hreflang="ur" href="{{ $siteRoot.'/ur'.$path }}">
+        <link rel="alternate" hreflang="x-default" href="{{ $siteRoot.($path ?: '/') }}">
+    @endif
 
     <meta property="og:site_name" content="Global Gates Consultant">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="{{ $pageTitle }} — Global Gates Consultant">
     <meta property="og:description" content="{{ $pageDescription }}">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:locale" content="{{ app()->getLocale() }}">
-    <meta property="og:image" content="{{ asset('images/logo-share.jpg') }}">
-    <meta property="og:image:width" content="1024">
-    <meta property="og:image:height" content="864">
-    <meta property="og:image:alt" content="Global Gates Consultant">
+    <meta property="og:locale" content="{{ $isUrdu ? 'ur_PK' : 'en_GB' }}">
+    <meta property="og:image" content="{{ $shareImage }}">
+    <meta name="twitter:image" content="{{ $shareImage }}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $pageTitle }} — Global Gates Consultant">
     <meta name="twitter:description" content="{{ $pageDescription }}">
@@ -34,13 +40,15 @@
     <script type="application/ld+json">
         {!! json_encode([
             '@@context' => 'https://schema.org',
-            '@type' => 'Organization',
+            '@type' => 'ProfessionalService',
             'name' => 'Global Gates Consultant',
-            'url' => url('/'),
+            'url' => $siteRoot,
             'logo' => asset('images/logo-share.jpg'),
             'description' => 'Eligibility-first visa, study and immigration consultancy with honest verdicts.',
+            'telephone' => $site['phone'],
+            'email' => $site['email'],
+            'address' => ['@type' => 'PostalAddress', 'streetAddress' => $site['address'], 'addressCountry' => 'PK'],
             'areaServed' => 'PK',
-            'knowsAbout' => ['Study Visa', 'Work Visa', 'Immigration', 'Citizenship'],
         ], JSON_UNESCAPED_SLASHES) !!}
     </script>
 
@@ -51,19 +59,30 @@
     @else
         <link rel="preload" href="{{ asset('build/fonts/plus-jakarta-sans-fdb05bf0.woff2') }}" as="font" type="font/woff2" crossorigin>
     @endif
-    <link rel="stylesheet" href="{{ asset('build/app.css') }}?v={{ filemtime(public_path('build/app.css')) }}">
-    <script>document.documentElement.classList.add('js')</script>
+    <link rel="stylesheet" href="{{ versioned('build/app.css') }}">
+    <script>
+        (function (root) {
+            root.classList.add('js');
+            // The opening gate plays on the first page of a visit only.
+            try {
+                if (! sessionStorage.gg_entered && ! matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('gate-in');
+                sessionStorage.gg_entered = 1;
+            } catch (e) {}
+            ['keydown', 'wheel', 'touchmove'].forEach(function (type) { addEventListener(type, function () { root.classList.remove('gate-in'); }, { once: true, passive: true }); });
+        })(document.documentElement);
+    </script>
 </head>
 <body class="flex min-h-screen flex-col bg-marble font-body text-ink antialiased">
+    <x-site.entry />
     <a href="#main"
        class="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">
         {{ __('ui.skip_to_content') }}
     </a>
 
     @php
-        $isUrdu = app()->getLocale() === 'ur';
+        $otherLanguage = $siteRoot.($isUrdu ? ($path ?: '/') : '/ur'.$path).(request()->getQueryString() ? '?'.request()->getQueryString() : '');
         $navLinks = [
-            ['services', __('ui.nav_services'), 'services'],
+            ['services', __('ui.nav_services'), 'services*'],
             ['stories.index', __('ui.nav_stories'), 'stories.*'],
             ['tracker.index', __('ui.nav_tracker'), 'tracker.*'],
             ['blog.index', __('ui.nav_blog'), 'blog.*'],
@@ -105,8 +124,8 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <a href="{{ route('lang.switch', $isUrdu ? 'en' : 'ur') }}" hreflang="{{ $isUrdu ? 'en' : 'ur' }}" lang="{{ $isUrdu ? 'en' : 'ur' }}"
-                   class="hidden min-h-[44px] items-center rounded-full px-3 text-sm font-semibold text-navy transition hover:bg-ice sm:inline-flex {{ $isUrdu ? 'font-body' : 'font-urdu' }}">{{ __('ui.lang_toggle') }}</a>
+                <a href="{{ $otherLanguage }}" hreflang="{{ $isUrdu ? 'en' : 'ur' }}" lang="{{ $isUrdu ? 'en' : 'ur' }}"
+                   class="hidden min-h-[44px] items-center rounded-full px-3 text-sm font-semibold text-navy transition hover:bg-ice sm:inline-flex lang-toggle">{{ __('ui.lang_toggle') }}</a>
                 <a href="{{ route('home') }}#check" class="btn-primary !hidden px-5 sm:!inline-flex">{{ __('ui.cta_check') }}</a>
                 <button type="button" @click="open = ! open" :aria-expanded="open.toString()" aria-controls="mobile-menu"
                         class="icon-btn lg:hidden" aria-label="{{ __('ui.menu') }}">
@@ -133,7 +152,7 @@
                         </a>
                     @endforeach
                 </div>
-                <a href="{{ route('lang.switch', $isUrdu ? 'en' : 'ur') }}" class="btn-outline mt-4 w-full">{{ __('ui.lang_toggle') }}</a>
+                <a href="{{ $otherLanguage }}" lang="{{ $isUrdu ? 'en' : 'ur' }}" class="lang-toggle btn-outline mt-4 w-full">{{ __('ui.lang_toggle') }}</a>
             </div>
         </div>
     </header>
@@ -222,10 +241,10 @@
 
     <x-chat.widget />
 
-    <script src="{{ asset('vendor/alpine.min.js') }}" defer></script>
-    <script src="{{ asset('build/site.js') }}?v={{ filemtime(public_path('build/site.js')) }}" defer></script>
+    <script src="{{ versioned('vendor/alpine.min.js') }}" defer></script>
+    <script src="{{ versioned('build/site.js') }}" defer></script>
     @if (config('chat.enabled'))
-        <script src="{{ asset('build/chat.js') }}?v={{ filemtime(public_path('build/chat.js')) }}" defer></script>
+        <script src="{{ versioned('build/chat.js') }}" defer></script>
     @endif
     @stack('scripts')
 </body>

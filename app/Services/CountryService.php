@@ -2,10 +2,8 @@
 
 namespace App\Services;
 
-use App\Http\Requests\Admin\StoreCountryRequest;
-use App\Http\Requests\Admin\UpdateCountryRequest;
+use App\Http\Requests\Admin\CountryRequest;
 use App\Models\Country;
-use App\Support\ContentCache;
 use Illuminate\Database\Eloquent\Collection;
 
 class CountryService
@@ -38,24 +36,19 @@ class CountryService
         ]);
     }
 
-    public function create(StoreCountryRequest $request): Country
+    public function create(CountryRequest $request): Country
     {
-        ContentCache::flush();
-
         return Country::query()->create($request->validated());
     }
 
-    public function update(UpdateCountryRequest $request, Country $country): Country
+    public function update(CountryRequest $request, Country $country): Country
     {
         $country->update($request->validated());
-        ContentCache::flush();
-
         return $country;
     }
 
     public function delete(Country $country): void
     {
         $country->delete();
-        ContentCache::flush();
     }
 }

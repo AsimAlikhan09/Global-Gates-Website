@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\ResponseHelper;
 use App\DataTables\StoryDataTable;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\StoreStoryRequest;
-use App\Http\Requests\Admin\UpdateStoryRequest;
+use App\Http\Requests\Admin\StoryRequest;
 use App\Models\Story;
 use App\Services\StoryService;
 use Illuminate\Http\JsonResponse;
@@ -32,11 +32,11 @@ class StoryController extends Controller
         return view('admin.stories.create', $this->stories->formOptions());
     }
 
-    public function store(StoreStoryRequest $request): RedirectResponse
+    public function store(StoryRequest $request): RedirectResponse
     {
         $this->stories->create($request);
 
-        return redirect()->route('admin.stories.index')->with('status', 'Story saved.');
+        return ResponseHelper::redirect('admin.stories.index', 'Story saved.');
     }
 
     public function edit(Story $story): View
@@ -44,17 +44,17 @@ class StoryController extends Controller
         return view('admin.stories.edit', ['story' => $story] + $this->stories->formOptions());
     }
 
-    public function update(UpdateStoryRequest $request, Story $story): RedirectResponse
+    public function update(StoryRequest $request, Story $story): RedirectResponse
     {
         $this->stories->update($request, $story);
 
-        return redirect()->route('admin.stories.index')->with('status', 'Story updated.');
+        return ResponseHelper::redirect('admin.stories.index', 'Story updated.');
     }
 
     public function destroy(Story $story): RedirectResponse
     {
         $this->stories->delete($story);
 
-        return redirect()->route('admin.stories.index')->with('status', 'Story deleted.');
+        return ResponseHelper::redirect('admin.stories.index', 'Story deleted.');
     }
 }

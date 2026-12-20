@@ -2,20 +2,10 @@
 
 @section('title', __('ui.nav_about'))
 
-@section('meta_description', 'Global Gates Consultant helps families and professionals make informed visa decisions — eligibility first, then the strongest possible case.')
+@section('meta_description', __('site.about_lead'))
 
 @push('meta')
-    <script type="application/ld+json">
-        {!! json_encode([
-            '@@context' => 'https://schema.org',
-            '@type' => 'FAQPage',
-            'mainEntity' => $faqs->map(fn ($faq) => [
-                '@type' => 'Question',
-                'name' => $faq->question,
-                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq->answer],
-            ])->values(),
-        ], JSON_UNESCAPED_SLASHES) !!}
-    </script>
+    <x-site.faq-schema :faqs="$faqs" />
 @endpush
 
 @section('content')
@@ -93,7 +83,7 @@
                     <li class="team-member reveal" style="transition-delay: {{ $loop->index * 70 }}ms">
                         <span class="gate h-64 w-full" aria-hidden="true">
                             @if ($member->photo)
-                                <img src="{{ asset($member->photo) }}" alt="" loading="lazy" class="!object-top">
+                                <img src="{{ asset(\App\Services\ImageService::small($member->photo)) }}" alt="" loading="lazy" class="!object-top">
                             @else
                                 <span class="absolute inset-0 grid place-items-center pt-6 font-display text-7xl font-extrabold text-gold-soft">{{ Str::upper(Str::substr($member->name, 0, 1)) }}</span>
                             @endif

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\ResponseHelper;
 use App\DataTables\CaseDataTable;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCaseRequest;
@@ -36,13 +37,14 @@ class CaseController extends Controller
     {
         $caseFile = $this->cases->create($request);
 
-        return redirect()->route('admin.cases.show', $caseFile)->with('status', 'Case opened.');
+        return ResponseHelper::redirect('admin.cases.show', 'Case opened.', $caseFile);
     }
 
     public function show(CaseFile $case): View
     {
         return view('admin.cases.show', [
             'caseFile' => $this->cases->detail($case),
+            'route' => $this->cases->route($case),
         ] + $this->cases->filterOptions());
     }
 
@@ -50,6 +52,6 @@ class CaseController extends Controller
     {
         $this->cases->update($request, $case);
 
-        return redirect()->route('admin.cases.show', $case)->with('status', 'Case updated.');
+        return ResponseHelper::redirect('admin.cases.show', 'Case updated.', $case);
     }
 }

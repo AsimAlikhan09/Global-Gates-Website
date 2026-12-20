@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('meta_description', 'Know before you apply. Check your visa eligibility in 3 minutes, free — New Zealand, Ireland, Australia and the USA. No charges, no obligation.')
+@section('meta_description', __('site.home_meta'))
 
 @section('content')
     {{-- ====================== CHECK-IN: PICK A GATE ====================== --}}
@@ -129,6 +129,19 @@
             </ul>
         </div>
     </section>
+
+    {{-- ========================= SERVICES ========================= --}}
+    @if ($services->isNotEmpty())
+        <section class="gg-container pt-16 sm:pt-24">
+            <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+                <h2 class="text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">{{ __('site.services_title') }}</h2>
+                <a href="{{ route('services') }}" class="link">{{ __('site.packages_all') }}<x-icon name="arrow-right" class="h-4 w-4 rtl-flip" /></a>
+            </div>
+            <ul class="service-tiles mt-9">
+                @foreach ($services as $service)<x-site.service-tile :service="$service" :index="$loop->index" />@endforeach
+            </ul>
+        </section>
+    @endif
 
     <x-site.journey />
 

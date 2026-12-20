@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Chat;
 
+use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Chat\StartChatRequest;
 use App\Http\Requests\Chat\StoreChatMessageRequest;
@@ -19,7 +20,7 @@ class VisitorChatController extends Controller
 
         $conversation = $this->chat->start($request);
 
-        return response()->json([
+        return ResponseHelper::success([
             'uuid' => $conversation->uuid,
             'messages' => $this->chat->visitorMessages($conversation),
         ], 201);
@@ -31,7 +32,7 @@ class VisitorChatController extends Controller
 
         $conversation = $this->chat->findByUuid($uuid);
 
-        return response()->json([
+        return ResponseHelper::success([
             'status' => $conversation->status->value,
             'messages' => $this->chat->visitorMessages($conversation, $request->integer('after') ?: null),
         ]);
@@ -43,6 +44,6 @@ class VisitorChatController extends Controller
 
         $message = $this->chat->postVisitorMessage($this->chat->findByUuid($uuid), $request);
 
-        return response()->json(['message' => $this->chat->messagePayload($message)], 201);
+        return ResponseHelper::success(['message' => $this->chat->messagePayload($message)], 201);
     }
 }

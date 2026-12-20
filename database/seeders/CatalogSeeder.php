@@ -143,32 +143,32 @@ class CatalogSeeder extends Seeder
 
         $form->fields()->createMany([
             [
-                'key' => 'age', 'label' => 'Your age group', 'type' => 'select', 'weight' => 20, 'sort_order' => 1,
+                'key' => 'age', 'label' => 'What is your age group?', 'type' => 'select', 'weight' => 20, 'sort_order' => 1,
                 'options' => ['18-24', '25-34', '35-45', '46+'],
                 'rules' => ['qualifying' => ['18-24', '25-34', '35-45']],
             ],
             [
-                'key' => 'education', 'label' => 'Highest education', 'type' => 'select', 'weight' => 20, 'sort_order' => 2,
+                'key' => 'education', 'label' => 'What is your highest education?', 'type' => 'select', 'weight' => 20, 'sort_order' => 2,
                 'options' => ['diploma', 'bachelor', 'master', 'other'],
                 'rules' => ['qualifying' => ['diploma', 'bachelor', 'master']],
             ],
             [
-                'key' => 'experience', 'label' => 'Relevant work experience', 'type' => 'select', 'weight' => 20, 'sort_order' => 3,
+                'key' => 'experience', 'label' => 'How much relevant work experience do you have?', 'type' => 'select', 'weight' => 20, 'sort_order' => 3,
                 'options' => ['0-2', '3-5', '6+'],
                 'rules' => ['qualifying' => ['3-5', '6+']],
             ],
             [
-                'key' => 'english', 'label' => 'English test result', 'type' => 'select', 'weight' => 20, 'sort_order' => 4,
+                'key' => 'english', 'label' => 'What is your English test result?', 'type' => 'select', 'weight' => 20, 'sort_order' => 4,
                 'options' => ['none', 'ielts-6.0', 'ielts-6.5', 'ielts-7.0', 'pte-65'],
                 'rules' => ['qualifying' => ['ielts-6.5', 'ielts-7.0', 'pte-65']],
             ],
             [
-                'key' => 'funds', 'label' => 'Settlement funds available', 'type' => 'select', 'weight' => 10, 'sort_order' => 5,
+                'key' => 'funds', 'label' => 'Do you have settlement funds available?', 'type' => 'select', 'weight' => 10, 'sort_order' => 5,
                 'options' => ['yes', 'no'],
                 'rules' => ['qualifying' => ['yes']],
             ],
             [
-                'key' => 'health', 'label' => 'Health and character', 'type' => 'select', 'weight' => 10, 'sort_order' => 6,
+                'key' => 'health', 'label' => 'Are your health and police records clear?', 'type' => 'select', 'weight' => 10, 'sort_order' => 6,
                 'options' => ['clear', 'not-sure'],
                 'rules' => ['qualifying' => ['clear']],
             ],

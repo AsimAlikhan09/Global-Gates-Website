@@ -31,8 +31,8 @@ class ProgramDataTable extends BaseDataTable
             ->when($request->country_id, function ($q, $countryId) {
                 $q->where('programs.country_id', $countryId);
             })
-            ->when($request->is_active, function ($q, $isActive) {
-                $q->where('programs.is_active', $isActive);
+            ->when($request->active, function ($q, $active) {
+                $q->where('programs.is_active', $active === 'yes');
             });
     }
 }

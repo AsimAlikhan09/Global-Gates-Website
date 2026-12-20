@@ -7,6 +7,7 @@ use App\Http\Requests\VerifyCaseOtpRequest;
 use App\Jobs\SendCaseOtpJob;
 use App\Models\CaseFile;
 use App\Models\CaseStage;
+use App\Models\Lead;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Hash;
 
@@ -26,7 +27,7 @@ class CaseTrackerService
         $caseFile = CaseFile::query()
             ->where('cases.case_code', $request->validated('case_code'))
             ->whereHas('lead', function ($query) use ($request) {
-                $query->where('leads.phone', $request->validated('phone'));
+                $query->where('leads.phone_key', Lead::phoneKey($request->validated('phone')));
             })
             ->first();
 

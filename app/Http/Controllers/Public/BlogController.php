@@ -14,7 +14,8 @@ class BlogController extends Controller
     public function index(Request $request): View
     {
         return view('public.blog.index', [
-            'posts' => $this->content->posts((int) $request->integer('per_page', 9)),
+            'posts' => $this->content->posts(9, $request->query('category')),
+            'categories' => $this->content->postCategories(),
         ]);
     }
 

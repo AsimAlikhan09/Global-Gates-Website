@@ -22,4 +22,20 @@ class EligibilityField extends Model
     {
         return $this->belongsTo(EligibilityForm::class, 'form_id');
     }
+
+    /**
+     * English comes from the office's own wording; Urdu from the translation when there is one.
+     */
+    public function question(): string
+    {
+        return app()->getLocale() === 'en' ? $this->label : (trans('site.fields')[$this->key] ?? $this->label);
+    }
+
+    /**
+     * Whether this answer earns the question's points.
+     */
+    public function accepts(?string $answer): bool
+    {
+        return $answer !== null && collect($this->rules['qualifying'] ?? [])->containsStrict($answer);
+    }
 }

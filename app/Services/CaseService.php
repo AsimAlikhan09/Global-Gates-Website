@@ -9,6 +9,7 @@ use App\Models\CaseFile;
 use App\Models\CaseStage;
 use App\Models\Lead;
 use App\Models\Program;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
 class CaseService
@@ -31,11 +32,27 @@ class CaseService
             'leads' => Lead::query()
                 ->select(['id', 'name', 'phone', 'program_id'])
                 ->whereDoesntHave('caseFile')
+                // A client sent here from their lead page is always in the list.
+                ->orderByRaw('CASE WHEN leads.id = ? THEN 0 ELSE 1 END', [request()->integer('lead')])
                 ->orderByDesc('leads.id')
                 ->limit(50)
                 ->get(),
             'statuses' => CaseStatus::cases(),
         ];
+    }
+
+    /**
+     * The stops this case passes through: shared ones plus its programme's own.
+     */
+    public function route(CaseFile $caseFile): Collection
+    {
+        return CaseStage::query()
+            ->select(['id', 'program_id', 'name', 'sort_order'])
+            ->where(function ($q) use ($caseFile) {
+                $q->whereNull('case_stages.program_id')->orWhere('case_stages.program_id', $caseFile->program_id);
+            })
+            ->ordered()
+            ->get();
     }
 
     /**

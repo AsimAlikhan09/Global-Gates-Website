@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ManagedContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,9 +10,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Country extends Model
 {
-    use HasFactory;
+    use HasFactory, ManagedContent;
 
-    protected $fillable = ['name', 'slug', 'flag', 'summary', 'is_active', 'sort_order'];
+    protected $fillable = ['name', 'slug', 'flag', 'summary', 'meta_title', 'meta_description', 'is_active', 'sort_order'];
 
     protected function casts(): array
     {

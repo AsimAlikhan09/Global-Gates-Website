@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\ResponseHelper;
 use App\DataTables\CountryDataTable;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\StoreCountryRequest;
-use App\Http\Requests\Admin\UpdateCountryRequest;
+use App\Http\Requests\Admin\CountryRequest;
 use App\Models\Country;
 use App\Services\CountryService;
 use Illuminate\Http\JsonResponse;
@@ -32,11 +32,11 @@ class CountryController extends Controller
         return view('admin.countries.create');
     }
 
-    public function store(StoreCountryRequest $request): RedirectResponse
+    public function store(CountryRequest $request): RedirectResponse
     {
         $this->countries->create($request);
 
-        return redirect()->route('admin.countries.index')->with('status', 'Country created.');
+        return ResponseHelper::redirect('admin.countries.index', 'Country created.');
     }
 
     public function edit(Country $country): View
@@ -44,17 +44,17 @@ class CountryController extends Controller
         return view('admin.countries.edit', ['country' => $country]);
     }
 
-    public function update(UpdateCountryRequest $request, Country $country): RedirectResponse
+    public function update(CountryRequest $request, Country $country): RedirectResponse
     {
         $this->countries->update($request, $country);
 
-        return redirect()->route('admin.countries.index')->with('status', 'Country updated.');
+        return ResponseHelper::redirect('admin.countries.index', 'Country updated.');
     }
 
     public function destroy(Country $country): RedirectResponse
     {
         $this->countries->delete($country);
 
-        return redirect()->route('admin.countries.index')->with('status', 'Country deleted.');
+        return ResponseHelper::redirect('admin.countries.index', 'Country deleted.');
     }
 }

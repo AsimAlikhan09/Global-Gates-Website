@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\ResponseHelper;
 use App\DataTables\UserDataTable;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
@@ -36,7 +37,7 @@ class UserController extends Controller
     {
         $this->users->create($request);
 
-        return redirect()->route('admin.users.index')->with('status', 'User created.');
+        return ResponseHelper::redirect('admin.users.index', 'User created.');
     }
 
     public function edit(User $user): View
@@ -48,13 +49,13 @@ class UserController extends Controller
     {
         $this->users->update($request, $user);
 
-        return redirect()->route('admin.users.index')->with('status', 'User updated.');
+        return ResponseHelper::redirect('admin.users.index', 'User updated.');
     }
 
     public function destroy(User $user): RedirectResponse
     {
         $this->users->delete($user);
 
-        return redirect()->route('admin.users.index')->with('status', 'User deleted.');
+        return ResponseHelper::redirect('admin.users.index', 'User deleted.');
     }
 }

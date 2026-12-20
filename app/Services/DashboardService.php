@@ -15,6 +15,7 @@ use App\Models\Country;
 use App\Models\Lead;
 use App\Models\LeadNote;
 use App\Models\Program;
+use App\Models\Service;
 use Illuminate\Database\Eloquent\Builder;
 
 class DashboardService
@@ -52,7 +53,8 @@ class DashboardService
                     'DATE(leads.created_at) as day, COUNT(*) as total,
                     SUM(CASE WHEN leads.band = ? THEN 1 ELSE 0 END) as strong,
                     SUM(CASE WHEN leads.band = ? THEN 1 ELSE 0 END) as possible,
-                    SUM(CASE WHEN leads.band = ? THEN 1 ELSE 0 END) as not_yet',
+                    SUM(CASE WHEN leads.band = ? AND leads.form_version IS NOT NULL THEN 1 ELSE 0 END) as not_yet,
+                    SUM(CASE WHEN leads.form_version IS NULL THEN 1 ELSE 0 END) as unchecked',
                     [LeadBand::Strong->value, LeadBand::Possible->value, LeadBand::NotYet->value],
                 )
                 ->whereDate('leads.created_at', '>', today()->subDays(self::TREND_DAYS))
@@ -62,6 +64,16 @@ class DashboardService
                 ->get()
                 ->keyBy('day'),
             'trend_days' => self::TREND_DAYS,
+            'top_services' => Service::query()
+                ->leftJoin('leads', function ($join) {
+                    $join->on('leads.service_id', '=', 'services.id')->whereNull('leads.deleted_at');
+                })
+                ->selectRaw('services.id, services.name, services.icon, COUNT(leads.id) as total, COUNT(leads.package_id) as packaged')
+                ->groupBy('services.id', 'services.name', 'services.icon')
+                ->orderByDesc('total')
+                ->orderBy('services.name')
+                ->limit(5)
+                ->get(),
             'top_programs' => Program::query()
                 ->leftJoin('leads', function ($join) {
                     $join->on('leads.program_id', '=', 'programs.id')->whereNull('leads.deleted_at');
@@ -125,6 +137,7 @@ class DashboardService
     private function followUps(): Builder
     {
         return LeadNote::query()
+            ->whereNull('lead_notes.completed_at')
             ->where('lead_notes.follow_up_at', '<=', now()->addDays(7)->endOfDay())
             ->whereHas('lead', function ($q) {
                 $q->where('leads.status', '<>', LeadStatus::Closed);

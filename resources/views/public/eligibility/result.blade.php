@@ -44,7 +44,7 @@
                         @foreach ($form->fields as $field)
                             @php
                                 $answer = $answers[$field->key] ?? null;
-                                $helps = $answer !== null && in_array($answer, $field->rules['qualifying'] ?? [], true);
+                                $helps = $field->accepts($answer);
                             @endphp
                             <li class="flex items-center gap-4 py-3.5">
                                 <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full {{ $helps ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800' }}"><x-icon :name="$helps ? 'check' : 'warning'" class="h-4 w-4" stroke="2.25" /></span>

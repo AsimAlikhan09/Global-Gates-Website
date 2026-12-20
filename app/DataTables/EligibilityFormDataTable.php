@@ -29,8 +29,8 @@ class EligibilityFormDataTable extends BaseDataTable
             ->when($request->program_id, function ($q, $programId) {
                 $q->where('eligibility_forms.program_id', $programId);
             })
-            ->when($request->is_active, function ($q, $isActive) {
-                $q->where('eligibility_forms.is_active', $isActive);
+            ->when($request->active, function ($q, $active) {
+                $q->where('eligibility_forms.is_active', $active === 'yes');
             });
     }
 }

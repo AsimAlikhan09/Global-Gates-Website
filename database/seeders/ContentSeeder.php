@@ -22,9 +22,14 @@ class ContentSeeder extends Seeder
         $australia = Country::query()->where('slug', 'australia')->value('id');
         $usa = Country::query()->where('slug', 'united-states')->value('id');
 
-        foreach (Setting::DEFAULTS as $key => $value) {
-            Setting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
-        }
+        Setting::query()->upsert([
+            ['key' => 'company_name', 'value' => Setting::DEFAULTS['company_name']],
+            ['key' => 'phone', 'value' => Setting::DEFAULTS['phone']],
+            ['key' => 'whatsapp', 'value' => Setting::DEFAULTS['whatsapp']],
+            ['key' => 'email', 'value' => Setting::DEFAULTS['email']],
+            ['key' => 'address', 'value' => Setting::DEFAULTS['address']],
+            ['key' => 'license_number', 'value' => Setting::DEFAULTS['license_number']],
+        ], ['key'], ['value']);
 
         $this->team();
         $this->stories($aewv, $csep, $newZealand, $ireland, $australia, $usa);
@@ -113,68 +118,67 @@ class ContentSeeder extends Seeder
 
     private function posts(): void
     {
-        $posts = [
-            [
-                'title' => 'How to prepare documents for a work visa',
-                'slug' => 'prepare-documents-work-visa',
-                'excerpt' => 'A practical checklist of the documents most work visa files require.',
-                'body' => '<p>Gather your passport, qualifications, and employment evidence before you apply. A complete file greatly reduces delays.</p><p>Start with identity documents, then qualifications, then employment proof.</p>',
-                'author' => 'Ayesha Khan',
-            ],
-            [
-                'title' => 'Study visa timeline: what to expect',
-                'slug' => 'study-visa-timeline',
-                'excerpt' => 'From offer letter to visa grant, here is the typical study visa journey.',
-                'body' => '<p>Most study visa applications are decided within four to eight weeks of a complete submission.</p><p>Plan for the intake deadline, not just the visa deadline.</p>',
-                'author' => 'Bilal Ahmed',
-            ],
-            [
-                'title' => 'IELTS vs PTE: which English test should you take?',
-                'slug' => 'ielts-vs-pte',
-                'excerpt' => 'Both are accepted, but they suit different candidates. Here is how to choose.',
-                'body' => '<p>IELTS remains the most widely accepted test, while PTE is computer-marked and often returns results faster.</p><p>Check the specific requirement for your visa and occupation before you book.</p>',
-                'author' => 'Ayesha Khan',
-            ],
-            [
-                'title' => 'Understanding the points-based skilled migration system',
-                'slug' => 'points-based-migration',
-                'excerpt' => 'Age, experience, English and qualifications all earn points. Here is how they add up.',
-                'body' => '<p>Points-based systems reward younger, more qualified applicants with strong English.</p><p>We model your score before you lodge an Expression of Interest.</p>',
-                'author' => 'Ayesha Khan',
-            ],
-            [
-                'title' => 'Police clearance certificates explained',
-                'slug' => 'police-clearance-explained',
-                'excerpt' => 'What a police clearance is, how long it takes and how to avoid common mistakes.',
-                'body' => '<p>A police clearance proves you have no relevant criminal history in the countries you have lived in.</p><p>Apply early: processing can take several weeks.</p>',
-                'author' => 'Sara Malik',
-            ],
-            [
-                'title' => 'Five mistakes that delay visa applications',
-                'slug' => 'five-visa-mistakes',
-                'excerpt' => 'Small inconsistencies cause most delays. Here are the five we see most often.',
-                'body' => '<p>Inconsistent dates, missing translations, unsigned forms, unexplained funds and outdated documents cause the majority of delays.</p>',
-                'author' => 'Sara Malik',
-            ],
-            [
-                'title' => 'Bringing your family: dependent visas explained',
-                'slug' => 'dependent-visas',
-                'excerpt' => 'How partners and children can be included in your application.',
-                'body' => '<p>Most work and residence visas allow you to include a partner and dependent children.</p><p>Evidence of the relationship is essential.</p>',
-                'author' => 'Bilal Ahmed',
-            ],
-        ];
+        $this->post(
+            'How to prepare documents for a work visa',
+            'prepare-documents-work-visa',
+            'Ayesha Khan',
+            'A practical checklist of the documents most work visa files require.',
+            '<p>Gather your passport, qualifications, and employment evidence before you apply. A complete file greatly reduces delays.</p><p>Start with identity documents, then qualifications, then employment proof.</p>',
+        );
+        $this->post(
+            'Study visa timeline: what to expect',
+            'study-visa-timeline',
+            'Bilal Ahmed',
+            'From offer letter to visa grant, here is the typical study visa journey.',
+            '<p>Most study visa applications are decided within four to eight weeks of a complete submission.</p><p>Plan for the intake deadline, not just the visa deadline.</p>',
+        );
+        $this->post(
+            'IELTS vs PTE: which English test should you take?',
+            'ielts-vs-pte',
+            'Ayesha Khan',
+            'Both are accepted, but they suit different candidates. Here is how to choose.',
+            '<p>IELTS remains the most widely accepted test, while PTE is computer-marked and often returns results faster.</p><p>Check the specific requirement for your visa and occupation before you book.</p>',
+        );
+        $this->post(
+            'Understanding the points-based skilled migration system',
+            'points-based-migration',
+            'Ayesha Khan',
+            'Age, experience, English and qualifications all earn points. Here is how they add up.',
+            '<p>Points-based systems reward younger, more qualified applicants with strong English.</p><p>We model your score before you lodge an Expression of Interest.</p>',
+        );
+        $this->post(
+            'Police clearance certificates explained',
+            'police-clearance-explained',
+            'Sara Malik',
+            'What a police clearance is, how long it takes and how to avoid common mistakes.',
+            '<p>A police clearance proves you have no relevant criminal history in the countries you have lived in.</p><p>Apply early: processing can take several weeks.</p>',
+        );
+        $this->post(
+            'Five mistakes that delay visa applications',
+            'five-visa-mistakes',
+            'Sara Malik',
+            'Small inconsistencies cause most delays. Here are the five we see most often.',
+            '<p>Inconsistent dates, missing translations, unsigned forms, unexplained funds and outdated documents cause the majority of delays.</p>',
+        );
+        $this->post(
+            'Bringing your family: dependent visas explained',
+            'dependent-visas',
+            'Bilal Ahmed',
+            'How partners and children can be included in your application.',
+            '<p>Most work and residence visas allow you to include a partner and dependent children.</p><p>Evidence of the relationship is essential.</p>',
+        );
+    }
 
-        foreach ($posts as $post) {
-            Post::query()->create([
-                'title' => $post['title'],
-                'slug' => $post['slug'],
-                'excerpt' => $post['excerpt'],
-                'body' => $post['body'],
-                'published_at' => now(),
-                'meta' => ['author' => $post['author']],
-            ]);
-        }
+    private function post(string $title, string $slug, string $author, string $excerpt, string $body): void
+    {
+        Post::query()->create([
+            'title' => $title,
+            'slug' => $slug,
+            'excerpt' => $excerpt,
+            'body' => $body,
+            'published_at' => now(),
+            'meta' => ['author' => $author],
+        ]);
     }
 
     private function faqs(?int $aewv, ?int $csep): void

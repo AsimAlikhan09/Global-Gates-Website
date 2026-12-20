@@ -2,12 +2,10 @@
 
 namespace App\Services;
 
-use App\Http\Requests\Admin\StoreStoryRequest;
-use App\Http\Requests\Admin\UpdateStoryRequest;
+use App\Http\Requests\Admin\StoryRequest;
 use App\Models\Country;
 use App\Models\Program;
 use App\Models\Story;
-use App\Support\ContentCache;
 
 class StoryService
 {
@@ -24,24 +22,19 @@ class StoryService
         ];
     }
 
-    public function create(StoreStoryRequest $request): Story
+    public function create(StoryRequest $request): Story
     {
-        ContentCache::flush();
-
         return Story::query()->create($request->validated());
     }
 
-    public function update(UpdateStoryRequest $request, Story $story): Story
+    public function update(StoryRequest $request, Story $story): Story
     {
         $story->update($request->validated());
-        ContentCache::flush();
-
         return $story;
     }
 
     public function delete(Story $story): void
     {
         $story->delete();
-        ContentCache::flush();
     }
 }

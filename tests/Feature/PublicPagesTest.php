@@ -50,9 +50,9 @@ class PublicPagesTest extends TestCase
 
     public function test_urdu_locale_switch_renders_rtl(): void
     {
-        $this->get('/lang/ur')->assertRedirect();
+        $this->get('/lang/ur')->assertRedirect('http://localhost/ur');
 
-        $response = $this->get('/');
+        $response = $this->get('/ur');
         $response->assertOk();
         $response->assertSee('dir="rtl"', false);
     }

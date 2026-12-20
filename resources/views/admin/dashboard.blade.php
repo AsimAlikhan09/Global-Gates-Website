@@ -8,7 +8,7 @@
         $home = [800, 124];
         $pins = ['us' => [128, 92], 'ie' => [492, 36], 'au' => [1056, 348], 'nz' => [1212, 408]];
         $labelSide = ['us' => 'below', 'ie' => 'left', 'au' => 'left', 'nz' => 'left'];
-        $mapped = $destinations->whereIn('flag', array_keys($pins));
+        $mapped = $destinations->whereIn('flag', ['us', 'ie', 'au', 'nz']);
         $most = max(1, (int) $destinations->max('total'));
 
         $local = now('Asia/Karachi');
@@ -29,8 +29,8 @@
         ];
 
         $peak = max(4, (int) ceil(((int) $trend->max('total')) / 2) * 2);
-        $bands = ['strong' => ['Strong', '#0F8A5F'], 'possible' => ['Possible', '#D9920A'], 'not_yet' => ['Not yet', '#94A3B8']];
-        $verbs = ['case.opened' => 'opened case', 'case.updated' => 'updated case', 'lead.updated' => 'updated lead', 'chat.closed' => 'closed chat'];
+        $bands = ['strong' => ['Strong', '#0F8A5F'], 'possible' => ['Possible', '#D9920A'], 'not_yet' => ['Not yet', '#94A3B8'], 'unchecked' => ['No check taken', '#7DA2F2']];
+        $verbs = ['case.opened' => 'opened case', 'case.updated' => 'updated case', 'lead.updated' => 'updated lead', 'lead.created' => 'added lead', 'lead.archived' => 'archived lead', 'chat.closed' => 'closed chat'];
     @endphp
 
     {{-- Route map: where clients want to go, and what needs doing first --}}
@@ -43,7 +43,7 @@
                     @foreach ($tasks as [$count, $one, $many, $url])
                         <li>
                             <a href="{{ $url }}" class="group -mx-2 flex min-h-[44px] items-center gap-3 rounded-lg px-2 transition hover:bg-white/10 {{ $count ? '' : 'text-slate-300' }}">
-                                <span class="w-8 text-right font-display text-xl font-extrabold tabular-nums {{ $count ? 'text-gold-soft' : '' }}">{{ $count }}</span>
+                                <span class="w-8 text-right font-display text-xl font-extrabold tabular-nums {{ $count ? 'text-gold-soft' : '' }}" data-count>{{ $count }}</span>
                                 <span class="flex-1 text-sm">{{ $count === 1 ? $one : $many }}</span>
                                 <x-icon name="arrow-right" class="h-4 w-4 opacity-60 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
                             </a>
@@ -64,6 +64,7 @@
                             <path pathLength="1" class="route-path is-drawn"
                                   stroke-width="{{ $place->total ? round(2.5 + 5 * $place->total / $most, 1) : 2 }}" stroke-opacity="{{ $place->total ? 0.95 : 0.3 }}"
                                   d="M{{ $home[0] }} {{ $home[1] }}Q{{ ($x + $home[0]) / 2 }} {{ round(($y + $home[1]) / 2 - $lift) }} {{ $x }} {{ $y }}"/>
+                            @if ($place->total)<circle r="6" fill="#fff" stroke="none" class="route-dot" style="--d: {{ $loop->index * 0.4 }}s; offset-path: path('M{{ $home[0] }} {{ $home[1] }}Q{{ ($x + $home[0]) / 2 }} {{ round(($y + $home[1]) / 2 - $lift) }} {{ $x }} {{ $y }}')"/>@endif
                         @endforeach
                     </svg>
                     <span class="map-pin bg-white" style="left: {{ $home[0] / 12.4 }}%; top: {{ $home[1] / 4.48 }}%"></span>
@@ -75,7 +76,7 @@
                         <span class="map-pin bg-gold-soft" style="left: {{ $x / 12.4 }}%; top: {{ $y / 4.48 }}%"></span>
                         <span class="map-label {{ $labelSide[$place->flag] === 'below' ? 'map-label-below' : 'map-label-left' }}" style="left: {{ $x / 12.4 }}%; top: {{ $y / 4.48 }}%">
                             <span class="hidden sm:inline">{{ $place->name }}</span><span class="uppercase sm:hidden">{{ $place->flag }}</span>
-                            <strong class="font-display text-gold-soft">{{ $place->total }}</strong><span class="sr-only"> leads</span>
+                            <strong class="font-display text-gold-soft" data-count>{{ $place->total }}</strong><span class="sr-only"> leads</span>
                         </span>
                     @endforeach
                 </div>
@@ -86,7 +87,7 @@
             @foreach ($facts as [$label, $value, $note])
                 <div class="flex flex-col-reverse justify-end border-white/15 px-6 py-4 even:border-l lg:border-l lg:px-8 lg:first:border-l-0">
                     <dt class="text-sm text-slate-300">{{ $label }}</dt>
-                    <dd class="font-display text-2xl font-extrabold">{{ $value }} @if ($note)<span class="text-sm font-semibold text-sky-soft">{{ $note }}</span>@endif</dd>
+                    <dd class="font-display text-2xl font-extrabold"><span data-count>{{ $value }}</span> @if ($note)<span class="text-sm font-semibold text-sky-soft">{{ $note }}</span>@endif</dd>
                 </div>
             @endforeach
         </dl>
@@ -102,7 +103,7 @@
             @foreach ($statuses as $status)
                 <li>
                     <a href="{{ route('admin.leads.index', ['status' => $status->value]) }}" class="journey-stop {{ ($by_status[$status->value] ?? 0) ? 'has-leads' : '' }}">
-                        <span class="journey-dot">{{ $by_status[$status->value] ?? 0 }}</span>
+                        <span class="journey-dot" data-count>{{ $by_status[$status->value] ?? 0 }}</span>
                         <span class="text-sm font-medium">{{ ucfirst($status->value) }}</span>
                     </a>
                 </li>
@@ -184,8 +185,8 @@
                                     @endforeach
                                 </div>
                                 @if ($row)
-                                    <div class="chart-bar" style="height: {{ $row->total / $peak * 100 }}%">
-                                        @foreach (array_reverse($bands, true) as $key => [$label, $colour])
+                                    <div class="chart-bar" style="height: {{ $row->total / $peak * 100 }}%; --d: {{ ($trend_days - $i) * 30 }}ms">
+                                        @foreach ($bands as $key => [$label, $colour])
                                             @if ($row->$key > 0)
                                                 <span style="flex: {{ (int) $row->$key }}; background: {{ $colour }}"></span>
                                             @endif
@@ -208,9 +209,9 @@
                     <thead><tr><th class="py-1 font-medium">Day</th>@foreach ($bands as [$label])<th class="py-1 font-medium">{{ $label }}</th>@endforeach</tr></thead>
                     <tbody>
                         @forelse ($trend as $row)
-                            <tr class="border-t border-line"><td class="py-1.5">{{ \Illuminate\Support\Carbon::parse($row->day)->format('j M') }}</td><td>{{ $row->strong }}</td><td>{{ $row->possible }}</td><td>{{ $row->not_yet }}</td></tr>
+                            <tr class="border-t border-line"><td class="py-1.5">{{ \Illuminate\Support\Carbon::parse($row->day)->format('j M') }}</td><td>{{ $row->strong }}</td><td>{{ $row->possible }}</td><td>{{ $row->not_yet }}</td><td>{{ $row->unchecked }}</td></tr>
                         @empty
-                            <tr><td colspan="4" class="py-2">No new leads in this period.</td></tr>
+                            <tr><td colspan="5" class="py-2">No new leads in this period.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -218,17 +219,26 @@
         </section>
 
         <section class="panel p-5 sm:p-6 xl:col-span-5">
-            <h2 class="panel-title">Most requested programs</h2>
+            <div class="flex items-baseline justify-between gap-3"><h2 class="panel-title">What clients ask for</h2><a href="{{ route('admin.services.index') }}" class="row-link text-sm">Services</a></div>
             <ul class="mt-5 space-y-4">
-                @forelse ($top_programs as $program)
+                @forelse ($top_services as $service)
                     <li>
-                        <div class="flex justify-between gap-3 text-sm"><span class="truncate text-ink">{{ $program->name }}</span><span class="font-semibold tabular-nums text-navy">{{ $program->total }}</span></div>
-                        <div class="mt-1.5 h-2 rounded-full bg-ice"><div class="h-2 rounded-full bg-royal" style="width: {{ $program->total / max(1, $top_programs->max('total')) * 100 }}%"></div></div>
+                        <a href="{{ route('admin.leads.index', ['service_id' => $service->id]) }}" class="group block">
+                            <span class="flex items-center gap-2.5 text-sm"><x-icon :name="$service->icon" class="h-5 w-5 shrink-0 text-royal" /><span class="flex-1 truncate font-semibold text-navy group-hover:text-royal">{{ $service->name }}</span>@if ($service->packaged)<span class="text-muted">{{ $service->packaged }} with a package</span>@endif<span class="font-semibold tabular-nums text-navy" data-count>{{ $service->total }}</span></span>
+                            <span class="mt-1.5 block h-2 rounded-full bg-ice"><span class="grow-x block h-2 rounded-full bg-royal" style="width: {{ $service->total / max(1, $top_services->max('total')) * 100 }}%"></span></span>
+                        </a>
                     </li>
                 @empty
-                    <li class="text-sm text-muted">Add a program to start tracking demand.</li>
+                    <li class="text-sm text-muted">Add a service to see what clients ask for.</li>
                 @endforelse
             </ul>
+            <h3 class="panel-title mt-7 border-t border-line pt-5">Most requested programmes</h3>
+            <ol class="mt-3 divide-y divide-line text-sm">
+                @foreach ($top_programs as $program)
+                    @continue(! $program->total)
+                    <li class="flex justify-between gap-3 py-2.5"><span class="truncate text-ink">{{ $program->name }}</span><span class="font-semibold tabular-nums text-navy">{{ $program->total }}</span></li>
+                @endforeach
+            </ol>
         </section>
 
         <section class="panel p-5 sm:p-6 xl:col-span-7">

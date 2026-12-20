@@ -25,7 +25,7 @@ class RedesignTest extends TestCase
     {
         $this->get('/no-such-page')->assertNotFound()->assertSee(__('site.lost_title', [], 'en'));
 
-        $this->withSession(['locale' => 'ur'])->get('/no-such-page')
+        $this->get('/ur/no-such-page')
             ->assertNotFound()
             ->assertSee(__('site.lost_title', [], 'ur'));
     }

@@ -1,32 +1,9 @@
-@csrf
 <div class="grid gap-4 sm:grid-cols-2">
-    <div>
-        <label class="ctl-label">Name</label>
-        <input type="text" name="name" value="{{ old('name', $country?->name) }}" required
-               class="ctl">
-    </div>
-    <div>
-        <label class="ctl-label">Slug</label>
-        <input type="text" name="slug" value="{{ old('slug', $country?->slug) }}" required
-               class="ctl">
-    </div>
-    <div>
-        <label class="ctl-label">Flag code</label>
-        <input type="text" name="flag" value="{{ old('flag', $country?->flag) }}" maxlength="8"
-               class="ctl">
-    </div>
-    <div>
-        <label class="ctl-label">Sort order</label>
-        <input type="number" name="sort_order" value="{{ old('sort_order', $country?->sort_order ?? 0) }}" min="0"
-               class="ctl">
-    </div>
-    <div class="sm:col-span-2">
-        <label class="ctl-label">Summary</label>
-        <textarea name="summary" rows="3" class="ctl">{{ old('summary', $country?->summary) }}</textarea>
-    </div>
-    <label class="flex items-center gap-2 text-sm text-slate-600">
-        <input type="hidden" name="is_active" value="0">
-        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $country?->is_active ?? true)) class="rounded border-slate-300">
-        Active
-    </label>
+    <x-admin.field name="name" label="Name" :value="$country?->name" required maxlength="120" />
+    <x-admin.field name="slug" label="Web address" :value="$country?->slug" maxlength="120" hint="Empty makes one from the name." />
+    <x-admin.field name="flag" label="Two-letter code" :value="$country?->flag" required maxlength="2" hint="nz, ie, au and us have their own photo." />
+    <x-admin.field name="sort_order" label="Order on the website" type="number" :value="$country?->sort_order ?? 0" min="0" />
+    <x-admin.field name="summary" label="Summary" rows="3" :value="$country?->summary" maxlength="500" wide />
+    <x-admin.toggle name="is_active" label="Show on the website" :on="$country?->is_active ?? true" />
 </div>
+<x-admin.seo :model="$country" :path="'countries/'.($country?->slug ?? 'your-country')" />

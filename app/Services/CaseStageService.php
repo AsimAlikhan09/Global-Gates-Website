@@ -2,8 +2,7 @@
 
 namespace App\Services;
 
-use App\Http\Requests\Admin\StoreCaseStageRequest;
-use App\Http\Requests\Admin\UpdateCaseStageRequest;
+use App\Http\Requests\Admin\CaseStageRequest;
 use App\Models\CaseStage;
 use App\Models\Program;
 
@@ -21,12 +20,12 @@ class CaseStageService
         ];
     }
 
-    public function create(StoreCaseStageRequest $request): CaseStage
+    public function create(CaseStageRequest $request): CaseStage
     {
         return CaseStage::query()->create($request->validated());
     }
 
-    public function update(UpdateCaseStageRequest $request, CaseStage $stage): CaseStage
+    public function update(CaseStageRequest $request, CaseStage $stage): CaseStage
     {
         $stage->update($request->validated());
 

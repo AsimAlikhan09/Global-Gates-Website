@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\ResponseHelper;
 use App\DataTables\CaseStageDataTable;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\StoreCaseStageRequest;
-use App\Http\Requests\Admin\UpdateCaseStageRequest;
+use App\Http\Requests\Admin\CaseStageRequest;
 use App\Models\CaseStage;
 use App\Services\CaseStageService;
 use Illuminate\Http\JsonResponse;
@@ -32,11 +32,11 @@ class CaseStageController extends Controller
         return view('admin.case-stages.create', $this->stages->filterOptions());
     }
 
-    public function store(StoreCaseStageRequest $request): RedirectResponse
+    public function store(CaseStageRequest $request): RedirectResponse
     {
         $this->stages->create($request);
 
-        return redirect()->route('admin.case-stages.index')->with('status', 'Stage created.');
+        return ResponseHelper::redirect('admin.case-stages.index', 'Stage created.');
     }
 
     public function edit(CaseStage $caseStage): View
@@ -44,17 +44,17 @@ class CaseStageController extends Controller
         return view('admin.case-stages.edit', ['stage' => $caseStage] + $this->stages->filterOptions());
     }
 
-    public function update(UpdateCaseStageRequest $request, CaseStage $caseStage): RedirectResponse
+    public function update(CaseStageRequest $request, CaseStage $caseStage): RedirectResponse
     {
         $this->stages->update($request, $caseStage);
 
-        return redirect()->route('admin.case-stages.index')->with('status', 'Stage updated.');
+        return ResponseHelper::redirect('admin.case-stages.index', 'Stage updated.');
     }
 
     public function destroy(CaseStage $caseStage): RedirectResponse
     {
         $this->stages->delete($caseStage);
 
-        return redirect()->route('admin.case-stages.index')->with('status', 'Stage deleted.');
+        return ResponseHelper::redirect('admin.case-stages.index', 'Stage deleted.');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SendCaseOtpRequest;
 use App\Http\Requests\VerifyCaseOtpRequest;
@@ -70,6 +71,6 @@ class CaseTrackerController extends Controller
     {
         $request->session()->forget(['tracker.case_id', 'tracker.pending']);
 
-        return redirect()->route('tracker.index')->with('status', __('site.tracker_signed_out'));
+        return ResponseHelper::redirect('tracker.index', __('site.tracker_signed_out'));
     }
 }

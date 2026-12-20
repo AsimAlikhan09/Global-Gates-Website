@@ -31,8 +31,8 @@ class StoryDataTable extends BaseDataTable
             ->when($request->program_id, function ($q, $programId) {
                 $q->where('stories.program_id', $programId);
             })
-            ->when($request->filled('is_published'), function ($q) {
-                $q->where('stories.is_published', $request->boolean('is_published'));
+            ->when($request->published, function ($q, $published) {
+                $q->where('stories.is_published', $published === 'yes');
             });
     }
 }

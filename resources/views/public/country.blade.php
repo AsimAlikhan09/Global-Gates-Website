@@ -1,20 +1,11 @@
 @extends('layouts.app')
 
-@section('title', $country->name)
+@section('title', $country->meta_title ?: __('site.country_meta_title', ['country' => trans('site.places')[$country->flag] ?? $country->name]))
 
-@section('meta_description', \Illuminate\Support\Str::limit($country->summary, 150))
+@section('meta_description', \Illuminate\Support\Str::limit($country->meta_description ?: $country->summary, 155))
 
 @push('meta')
-    <script type="application/ld+json">
-        {!! json_encode([
-            '@@context' => 'https://schema.org',
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => $country->name, 'item' => url()->current()],
-            ],
-        ], JSON_UNESCAPED_SLASHES) !!}
-    </script>
+    <x-site.breadcrumbs :items="[$country->name => url()->current()]" />
 @endpush
 
 @section('content')

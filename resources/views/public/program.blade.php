@@ -1,33 +1,13 @@
 @extends('layouts.app')
 
-@section('title', $program->name)
+@section('title', $program->meta_title ?: $program->name)
 
-@section('meta_description', \Illuminate\Support\Str::limit($program->summary, 150))
+@section('meta_description', \Illuminate\Support\Str::limit($program->meta_description ?: $program->summary, 155))
 
 @push('meta')
-    <script type="application/ld+json">
-        {!! json_encode([
-            '@@context' => 'https://schema.org',
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => $program->country->name, 'item' => route('countries.show', $program->country->slug)],
-                ['@type' => 'ListItem', 'position' => 3, 'name' => $program->name, 'item' => url()->current()],
-            ],
-        ], JSON_UNESCAPED_SLASHES) !!}
-    </script>
+    <x-site.breadcrumbs :items="[$program->country->name => route('countries.show', $program->country->slug), $program->name => url()->current()]" />
     @if ($program->faqs->isNotEmpty())
-        <script type="application/ld+json">
-            {!! json_encode([
-                '@@context' => 'https://schema.org',
-                '@type' => 'FAQPage',
-                'mainEntity' => $program->faqs->map(fn ($faq) => [
-                    '@type' => 'Question',
-                    'name' => $faq->question,
-                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq->answer],
-                ])->values(),
-            ], JSON_UNESCAPED_SLASHES) !!}
-        </script>
+        <x-site.faq-schema :faqs="$program->faqs" />
     @endif
 @endpush
 

@@ -25,8 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [
-            \App\Http\Middleware\SetLocale::class,
+        $middleware->append(\App\Http\Middleware\SetLocale::class);
+
+        // Before the session, so cached pages never touch the sessions table.
+        $middleware->web(prepend: [
             \App\Http\Middleware\CachePublicResponse::class,
         ]);
 
@@ -34,10 +36,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // so the public chat endpoints are exempt from token verification.
         $middleware->validateCsrfTokens(except: [
             'chat/*',
-        ]);
-
-        $middleware->alias([
-            'role' => \App\Http\Middleware\EnsureUserHasRole::class,
         ]);
 
         $middleware->redirectGuestsTo('/admin/login');

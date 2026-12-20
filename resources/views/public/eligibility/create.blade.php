@@ -8,7 +8,6 @@
         $place = trans('site.places')[$program->country->flag] ?? $program->country->name;
         $optionLabels = trans('site.options');
         $shortLabels = trans('site.fields_short');
-        $questions = trans('site.fields');
         $marks = trans('site.option_marks');
     @endphp
 
@@ -56,13 +55,14 @@
                   @keydown.enter="if (step < contact && $event.target.tagName !== 'BUTTON') { $event.preventDefault(); next() }"
                   class="my-auto w-full scroll-mt-24 pt-10 sm:pt-14">
                 @csrf
+                <x-ui.trap />
                 <p class="text-center text-gold-soft" aria-live="polite"
                    x-text="step < contact ? {{ Js::from(__('ui.eligibility_step_of', ['current' => '#C', 'total' => $total])) }}.replace('#C', step + 1) : {{ Js::from(__('site.last_step')) }}">{{ __('ui.eligibility_step_of', ['current' => 1, 'total' => $total]) }}</p>
 
                 @foreach ($form->fields as $index => $field)
                     <fieldset x-show="step === {{ $index }}" data-step="{{ $index }}" @if ($index > 0 || $errors->any()) x-cloak @endif class="step-in">
-                        <legend class="sr-only">{{ $questions[$field->key] ?? $field->label }}</legend>
-                        <h2 tabindex="-1" class="mx-auto mt-2 max-w-3xl text-center text-3xl font-extrabold leading-tight tracking-tight !outline-none sm:text-5xl">{{ $questions[$field->key] ?? $field->label }}</h2>
+                        <legend class="sr-only">{{ $field->question() }}</legend>
+                        <h2 tabindex="-1" class="mx-auto mt-2 max-w-3xl text-center text-3xl font-extrabold leading-tight tracking-tight !outline-none sm:text-5xl">{{ $field->question() }}</h2>
                         @if ($field->options)
                             <div class="option-gates">
                                 @foreach ($field->options as $option)

@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\ResponseHelper;
 use App\DataTables\FaqDataTable;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\StoreFaqRequest;
-use App\Http\Requests\Admin\UpdateFaqRequest;
+use App\Http\Requests\Admin\FaqRequest;
 use App\Models\Faq;
 use App\Services\FaqService;
 use Illuminate\Http\JsonResponse;
@@ -32,11 +32,11 @@ class FaqController extends Controller
         return view('admin.faqs.create', $this->faqs->formOptions());
     }
 
-    public function store(StoreFaqRequest $request): RedirectResponse
+    public function store(FaqRequest $request): RedirectResponse
     {
         $this->faqs->create($request);
 
-        return redirect()->route('admin.faqs.index')->with('status', 'FAQ saved.');
+        return ResponseHelper::redirect('admin.faqs.index', 'FAQ saved.');
     }
 
     public function edit(Faq $faq): View
@@ -44,17 +44,17 @@ class FaqController extends Controller
         return view('admin.faqs.edit', ['faq' => $faq] + $this->faqs->formOptions());
     }
 
-    public function update(UpdateFaqRequest $request, Faq $faq): RedirectResponse
+    public function update(FaqRequest $request, Faq $faq): RedirectResponse
     {
         $this->faqs->update($request, $faq);
 
-        return redirect()->route('admin.faqs.index')->with('status', 'FAQ saved.');
+        return ResponseHelper::redirect('admin.faqs.index', 'FAQ saved.');
     }
 
     public function destroy(Faq $faq): RedirectResponse
     {
         $this->faqs->delete($faq);
 
-        return redirect()->route('admin.faqs.index')->with('status', 'FAQ deleted.');
+        return ResponseHelper::redirect('admin.faqs.index', 'FAQ deleted.');
     }
 }

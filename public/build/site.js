@@ -24,6 +24,27 @@
         }
     }, true);
 
+    /* Keep the campaign a visitor came from until they fill in a form. */
+    function initCampaign() {
+        var keys = ['utm_source', 'utm_medium', 'utm_campaign'];
+        try {
+            var params = new URLSearchParams(location.search);
+            keys.forEach(function (key) { if (params.get(key)) { sessionStorage.setItem(key, params.get(key).slice(0, 80)); } });
+            document.querySelectorAll('form[data-utm], form:has([name="utm_source"])').forEach(function (form) {
+                keys.forEach(function (key) {
+                    var input = form.querySelector('[name="' + key + '"]');
+                    if (!input) {
+                        input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = key;
+                        form.appendChild(input);
+                    }
+                    input.value = input.value || sessionStorage.getItem(key) || '';
+                });
+            });
+        } catch (e) { /* storage may be blocked */ }
+    }
+
     /* Scroll reveal (opacity/transform only — no layout shift). */
     function initReveal() {
         var nodes = document.querySelectorAll('.reveal');
@@ -43,9 +64,7 @@
         for (var j = 0; j < nodes.length; j++) { io.observe(nodes[j]); }
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initReveal);
-    } else {
-        initReveal();
-    }
+    /* Loaded with defer, so the page is already parsed here. */
+    initReveal();
+    initCampaign();
 })();

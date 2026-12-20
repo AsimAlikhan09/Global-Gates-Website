@@ -2,12 +2,26 @@
 
 @section('title', __('ui.booking_title'))
 
+@section('meta_description', __('ui.booking_lead'))
+
 @section('content')
     <x-site.page-hero :title="__('ui.booking_title')" :lead="__('ui.booking_lead')" scene="pk" />
 
     <section class="gg-container grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
-        <form method="POST" action="{{ route('booking.store') }}" onsubmit="window.ggTrack && ggTrack('booking_confirmed')" class="rounded-2xl bg-white shadow-e3">
+        <form method="POST" action="{{ route('booking.store') }}" onsubmit="window.ggTrack && ggTrack('booking_confirmed')" class="relative rounded-2xl bg-white shadow-e3" data-utm
+              x-data="{
+                  mode: {{ Js::from(old('mode', $modes[0]->value)) }}, date: {{ Js::from(old('date', '')) }}, taken: [],
+                  now: new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Karachi' }),
+                  closed(slot) { return this.taken.includes(slot) || (this.date + ' ' + slot) <= this.now.slice(0, 16) && this.date !== '' },
+                  load() {
+                      if (! this.date) return;
+                      const day = this.date + this.mode;
+                      fetch({{ Js::from(route('booking.slots')) }} + '?' + new URLSearchParams({ date: this.date, mode: this.mode }), { headers: { Accept: 'application/json' } })
+                          .then(r => r.ok ? r.json() : { taken: [] }).then(j => { if (day === this.date + this.mode) this.taken = j.taken }).catch(() => {});
+                  },
+              }" x-init="load(); $watch('date', () => load()); $watch('mode', () => load())">
             @csrf
+            <x-ui.trap />
             <div class="p-5 sm:p-8">
                 @if (session('status'))<x-ui.alert variant="success" class="mb-6">{{ session('status') }}</x-ui.alert>@endif
                 @if ($errors->any())<x-ui.alert variant="error" class="mb-6">{{ __('site.form_error') }}</x-ui.alert>@endif
@@ -18,7 +32,7 @@
                     <div class="grid gap-3 sm:grid-cols-2">
                         @foreach ($modes as $mode)
                             <label class="choice">
-                                <input type="radio" name="mode" value="{{ $mode->value }}" required @checked(old('mode', $modes[0]->value) === $mode->value)>
+                                <input type="radio" name="mode" x-model="mode" value="{{ $mode->value }}" required @checked(old('mode', $modes[0]->value) === $mode->value)>
                                 <span class="choice-dot"></span>{{ trans('site.modes')[$mode->value] ?? ucfirst($mode->value) }}
                             </label>
                         @endforeach
@@ -26,17 +40,18 @@
                     @error('mode')<p class="field-error">{{ $message }}</p>@enderror
                 </fieldset>
                 <div class="mt-5 sm:max-w-xs">
-                    <x-ui.form-field name="date" type="date" :label="__('site.date')" required min="{{ now('Asia/Karachi')->toDateString() }}" />
+                    <x-ui.form-field name="date" type="date" :label="__('site.date')" required x-model="date" min="{{ now('Asia/Karachi')->toDateString() }}" />
                 </div>
                 <fieldset class="mt-5">
                     <legend class="field-label">{{ __('site.time') }}</legend>
                     <div class="grid grid-cols-3 gap-2 sm:grid-cols-4" dir="ltr">
                         @foreach ($slots as $slot)
-                            <label class="choice num justify-center !px-2 text-center">
-                                <input type="radio" name="time" value="{{ $slot }}" required @checked(old('time') === $slot)>{{ $slot }}
+                            <label class="choice num justify-center !px-2 text-center" :class="closed('{{ $slot }}') && 'is-closed'">
+                                <input type="radio" name="time" value="{{ $slot }}" required :disabled="closed('{{ $slot }}')" @checked(old('time') === $slot)>{{ $slot }}
                             </label>
                         @endforeach
                     </div>
+                    <p class="mt-2 text-sm text-muted">{{ __('site.slot_note') }}</p>
                     @error('time')<p class="field-error">{{ $message }}</p>@enderror
                     @error('slot_at')<p class="field-error">{{ $message }}</p>@enderror
                 </fieldset>
@@ -59,6 +74,7 @@
                         @error('program_id')<p class="field-error">{{ $message }}</p>@enderror
                     </div>
                 </div>
+                <div class="mt-5"><x-site.interest :services="$services" /></div>
                 <div class="mt-5">
                     <label class="field-label" for="message">{{ __('site.discuss_optional') }}</label>
                     <textarea id="message" name="message" rows="4" maxlength="1000" class="field-input">{{ old('message') }}</textarea>

@@ -2,15 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ManagedContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Post extends Model
 {
-    use HasFactory;
+    use HasFactory, ManagedContent;
 
-    protected $fillable = ['title', 'slug', 'excerpt', 'body', 'published_at', 'meta'];
+    protected $fillable = ['title', 'slug', 'category', 'excerpt', 'cover', 'body', 'published_at', 'meta', 'meta_title', 'meta_description'];
 
     protected function casts(): array
     {
@@ -23,6 +24,11 @@ class Post extends Model
     public function scopePublished(Builder $query): void
     {
         $query->whereNotNull('published_at')->where('published_at', '<=', now());
+    }
+
+    public function author(): string
+    {
+        return $this->meta['author'] ?? 'Global Gates Consultant';
     }
 
     /**

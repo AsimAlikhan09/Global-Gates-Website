@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\ResponseHelper;
 use App\DataTables\ChatConversationDataTable;
 use App\Enums\ChatStatus;
 use App\Http\Controllers\Controller;
@@ -32,7 +33,7 @@ class ChatController extends Controller
 
     public function feed(Request $request): JsonResponse
     {
-        return response()->json([
+        return ResponseHelper::success([
             'messages' => $this->chat->recentVisitorFeed($request->integer('after') ?: null),
         ]);
     }
@@ -50,20 +51,20 @@ class ChatController extends Controller
     {
         $message = $this->chat->reply($request, $conversation);
 
-        return response()->json(['message' => $this->chat->messagePayload($message)]);
+        return ResponseHelper::success(['message' => $this->chat->messagePayload($message)]);
     }
 
     public function read(ChatConversation $conversation): JsonResponse
     {
         $this->chat->markRead($conversation);
 
-        return response()->json(['unread_count' => 0]);
+        return ResponseHelper::success(['unread_count' => 0]);
     }
 
     public function close(ChatConversation $conversation): RedirectResponse
     {
         $this->chat->close($conversation);
 
-        return back()->with('status', 'Conversation closed.');
+        return ResponseHelper::back('Conversation closed.');
     }
 }

@@ -6,70 +6,17 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — Global Gates Admin</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/mark.svg') }}?v=2">
-    <link rel="stylesheet" href="{{ asset('vendor/jquery.dataTables.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('build/app.css') }}?v={{ filemtime(public_path('build/app.css')) }}">
+    <link rel="stylesheet" href="{{ versioned('vendor/jquery.dataTables.min.css') }}">
+    <link rel="stylesheet" href="{{ versioned('build/app.css') }}">
     {{-- Applied before first paint so a collapsed sidebar never flashes open. --}}
     <script>try { if (localStorage.getItem('gg_admin_rail') === '1') document.documentElement.classList.add('rail'); } catch (e) {}</script>
-    <script src="{{ asset('vendor/jquery.min.js') }}"></script>
-    <script src="{{ asset('vendor/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ versioned('vendor/jquery.min.js') }}"></script>
+    <script src="{{ versioned('vendor/jquery.dataTables.min.js') }}"></script>
 </head>
 @php
-    $groups = [
-        'Client desk' => [
-            ['admin.dashboard', 'Dashboard', 'map'],
-            ['admin.chat.index', 'Live chat', 'chat'],
-            ['admin.leads.index', 'Leads', 'users'],
-            ['admin.consultations.index', 'Consultations', 'calendar'],
-            ['admin.cases.index', 'Cases', 'passport'],
-        ],
-        'Website' => [
-            ['admin.countries.index', 'Countries', 'globe'],
-            ['admin.programs.index', 'Programs', 'plane'],
-            ['admin.eligibility-forms.index', 'Eligibility forms', 'target'],
-            ['admin.posts.index', 'Blog posts', 'doc'],
-            ['admin.stories.index', 'Success stories', 'star'],
-            ['admin.faqs.index', 'FAQs', 'question'],
-        ],
-        'Office' => [
-            ['admin.case-stages.index', 'Case stages', 'route'],
-            ['admin.activity-logs.index', 'Activity log', 'clock'],
-        ],
-    ];
-
-    // The users routes are limited to these roles.
-    if (in_array(auth()->user()->role, ['owner', 'manager'], true)) {
-        $groups['Office'][] = ['admin.users.index', 'Users', 'shield'];
-    }
-
-    // Photo, help line and section for each area's banner.
-    $areas = [
-        'chat' => ['ie', 'Visitors waiting on the website. Reply here and they see it straight away.'],
-        'leads' => ['nz', 'Everyone who checked their eligibility, booked or wrote to you.'],
-        'consultations' => ['pk', 'Calls and office visits booked from the website.'],
-        'cases' => ['us', 'Open files. Clients follow the stage you set here in the case tracker.'],
-        'countries' => ['au', 'The destinations shown as gates on the website.'],
-        'programs' => ['nz', 'Visa programmes, their checklists and their eligibility checks.'],
-        'eligibility-forms' => ['ie', 'The questions and scoring behind each eligibility check.'],
-        'posts' => ['au', 'Guides and updates published on the website.'],
-        'stories' => ['us', 'Client journeys, published only with consent.'],
-        'faqs' => ['pk', 'Answers shown on the home, about and programme pages.'],
-        'case-stages' => ['ie', 'The stops every case passes through, in order.'],
-        'activity-logs' => ['us', 'Who changed what, and when.'],
-        'users' => ['nz', 'People who can sign in to this office.'],
-    ];
     $area = Str::before(Str::after((string) request()->route()?->getName(), 'admin.'), '.');
-    [$areaScene, $areaHelp] = $areas[$area] ?? ['us', null];
+    [$areaScene, $areaHelp, $areaLabel, $areaGroup] = config('admin.areas.'.$area, ['us', null, null, null]);
     $onIndex = request()->routeIs('admin.*.index');
-    $areaLabel = null;
-    $areaGroup = null;
-
-    $jumps = [];
-    foreach ($groups as $group => $links) {
-        foreach ($links as [$routeName, $label]) {
-            $jumps[] = ['label' => $label, 'url' => route($routeName)];
-            if ($routeName === "admin.{$area}.index") { [$areaLabel, $areaGroup] = [$label, $group]; }
-        }
-    }
 @endphp
 <body class="admin min-h-full" x-data="adminShell()" @keydown.window.ctrl.k.prevent="openFinder()" @keydown.window.meta.k.prevent="openFinder()" @keydown.window.escape="nav = finder = false">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
@@ -84,14 +31,18 @@
         <span class="side-text font-display text-[15px] font-extrabold leading-tight text-white">Global Gates<span class="block font-body text-xs font-medium text-slate-300">Consultant office</span></span>
     </a>
     <nav aria-label="Admin" @scroll="tip = ''" class="side-nav flex-1 overflow-y-auto overflow-x-hidden px-3 pb-6">
-        @foreach ($groups as $group => $links)
+        @foreach (config('admin.menu') as $group => $links)
             <p class="side-group"><span class="side-text">{{ $group }}</span></p>
-            @foreach ($links as [$routeName, $label, $icon])
+            @foreach ($links as [$routeName, $label, $icon, $ability])
+                @continue($ability && auth()->user()->cannot($ability))
                 <a href="{{ route($routeName) }}" @if (request()->routeIs($routeName, Str::replaceLast('.index', '.*', $routeName))) aria-current="page" @endif data-tip="{{ $label }}" class="nav-link">
                     <x-icon :name="$icon" class="h-[18px] w-[18px] shrink-0" />
                     <span class="side-text flex-1">{{ $label }}</span>
                     @if ($routeName === 'admin.chat.index' && $unreadChats > 0)
                         <span class="side-badge">{{ $unreadChats }}<span class="sr-only"> unread</span></span>
+                    @endif
+                    @if ($routeName === 'admin.leads.index' && $newLeads > 0)
+                        <span class="side-badge">{{ $newLeads }}<span class="sr-only"> new</span></span>
                     @endif
                 </a>
             @endforeach
@@ -134,6 +85,9 @@
                             :back="$onIndex || ! $areaLabel ? null : route('admin.'.$area.'.index')" :back-label="$areaLabel">@yield('actions')</x-admin.banner>
         @endif
         @yield('banner')
+        @if ($errors->any() && ! request()->routeIs('admin.leads.show'))
+            <div role="alert" class="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>
+        @endif
         @yield('content')
     </main>
 
@@ -176,7 +130,7 @@
         return {
             nav: false, finder: false, term: '', pick: 0, tip: '', tipTop: 0,
             rail: document.documentElement.classList.contains('rail'),
-            jumps: @json($jumps),
+            jumps: Array.from(document.querySelectorAll('.side-nav a')).map(function (a) { return { label: a.dataset.tip, url: a.href }; }),
             leads: @json(route('admin.leads.index')),
             get results() {
                 var term = this.term.trim();
@@ -202,8 +156,8 @@
         };
     }
 </script>
-<script src="{{ asset('vendor/alpine.min.js') }}" defer></script>
-<script src="{{ asset('vendor/pusher.min.js') }}" defer></script>
+<script src="{{ versioned('vendor/alpine.min.js') }}" defer></script>
+<script src="{{ versioned('vendor/pusher.min.js') }}" defer></script>
 <script>
     window.GGChatConfig = {
         enabled: @json((bool) config('chat.enabled')),
@@ -215,7 +169,7 @@
         index: @json(route('admin.chat.index')),
     };
 </script>
-<script src="{{ asset('build/admin-chat.js') }}?v={{ filemtime(public_path('build/admin-chat.js')) }}" defer></script>
+<script src="{{ versioned('build/admin-chat.js') }}" defer></script>
 <script>
     function initAdminTable(o) {
         var headers = o.headers;
@@ -225,20 +179,24 @@
                 name: h.name || '',
                 title: h.title,
                 orderable: false,
+                visible: h.type !== 'hidden',
                 searchable: h.searchable !== false,
                 className: (h.type === 'number' || h.type === 'action') ? 'text-right' : (/^date/.test(h.type) || /phone/.test(h.value) ? 'whitespace-nowrap' : ''),
                 render: function (data, type, row) {
-                    if (h.type === 'date') return data ? new Date(data).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+                    var sub = h.sub && row[h.sub] ? '<span class="block whitespace-nowrap text-xs font-normal text-muted">' + ((h.map && h.map[row[h.sub]]) || row[h.sub]) + '</span>' : '';
+                    if (h.type === 'date') return data ? new Date(data).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + sub : '—';
                     if (h.type === 'datetime') return data ? new Date(data).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
                     if (h.value === 'score' && type === 'display' && data !== null) {
                         return '<span class="cell-score"><i style="--s:' + Number(data) + '%"></i>' + Number(data) + '</span>';
                     }
                     if (h.type === 'number') return data === null ? '—' : data;
+                    if (h.type === 'money') return data === null ? h.empty : row.currency + ' ' + Number(data).toLocaleString('en');
                     if (h.type === 'bool') {
                         return data
                             ? '<span class="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">Yes</span>'
                             : '<span class="inline-flex rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">No</span>';
                     }
+                    if (h.type === 'map' && ! data) return '—';
                     if (h.type === 'map') {
                         var label = (h.map && h.map[data]) || data || '—';
                         var cls = (h.class && h.class[data]) || 'bg-slate-200 text-slate-600';
@@ -248,9 +206,9 @@
                         return '<a href="' + String(h.href || '').replace(':id', row[o.idKey || 'id']) + '" class="row-link">' + (h.label || 'View') + '</a>';
                     }
                     if (type === 'display' && data && /^(name|lead_name|client_name|visitor_name)$/.test(h.value)) {
-                        return '<span class="cell-name"><span class="avatar" aria-hidden="true">' + String(data).charAt(0).toUpperCase() + '</span>' + data + '</span>';
+                        return '<span class="cell-name"><span class="avatar" aria-hidden="true">' + String(data).charAt(0).toUpperCase() + '</span><span>' + data + sub + '</span></span>';
                     }
-                    return (data === null || data === '') ? '—' : data;
+                    return (data === null || data === '') ? '—' : (type === 'display' ? data + sub : data);
                 }
             };
         });
@@ -293,7 +251,7 @@
         });
 
         $(o.table || '#dt').find('thead').on('click', 'th', function () {
-            var h = headers[$(this).index()];
+            var h = headers[table.column(this).index()];
             if (!h || h.type === 'action' || h.sortable === false) return;
             state.sortDir = (state.sortBy === h.name && state.sortDir === 'asc') ? 'desc' : 'asc';
             state.sortBy = h.name;
@@ -318,6 +276,23 @@
 
         return table;
     }
+</script>
+<script>
+    // Figures count up once when the page opens; the real value is in the page from the start.
+    (function () {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return;
+        document.querySelectorAll('[data-count]').forEach(function (el) {
+            var end = Number(el.textContent), start = null;
+            if (! end) return;
+            el.textContent = 0;
+            requestAnimationFrame(function step(now) {
+                start = start || now;
+                var t = Math.min(1, (now - start) / 900);
+                el.textContent = Math.round(end * (1 - Math.pow(1 - t, 3)));
+                if (t < 1) requestAnimationFrame(step);
+            });
+        });
+    })();
 </script>
 @stack('scripts')
 </body>

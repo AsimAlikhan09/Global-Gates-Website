@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Enums\LeadBand;
+use App\Enums\LeadSource;
 use App\Http\Requests\StoreEligibilityRequest;
-use App\Jobs\NotifyAdminOfStrongLeadJob;
 use App\Models\EligibilityField;
 use App\Models\EligibilityForm;
 use App\Models\Lead;
@@ -13,6 +13,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class EligibilityService
 {
+    public function __construct(private LeadService $leads) {}
+
     /**
      * The active eligibility form for a program, with its fields eager loaded.
      */
@@ -48,7 +50,8 @@ class EligibilityService
      */
     public function evaluate(StoreEligibilityRequest $request, EligibilityForm $form): Lead
     {
-        $answers = $request->validated('answers') ?? [];
+        // Only answers to questions this form really asks.
+        $answers = $request->safe()->collect('answers')->only($form->fields->pluck('key'))->all();
         $scoring = $this->scoreQuery($form, $answers);
 
         $score = (int) EligibilityField::query()
@@ -60,7 +63,7 @@ class EligibilityService
             ->where('form_id', $form->id)
             ->sum('weight');
 
-        $lead = Lead::query()->create([
+        $lead = $this->leads->capture([
             'name' => $request->validated('name'),
             'phone' => $request->validated('phone'),
             'email' => $request->validated('email'),
@@ -69,15 +72,10 @@ class EligibilityService
             'score' => $score,
             'band' => LeadBand::fromRatio($max > 0 ? $score / $max : 0.0),
             'answers' => $answers,
-            'source' => $request->validated('source') ?? 'eligibility',
             'utm_source' => $request->validated('utm_source'),
             'utm_medium' => $request->validated('utm_medium'),
             'utm_campaign' => $request->validated('utm_campaign'),
-        ]);
-
-        if ($lead->band === LeadBand::Strong) {
-            dispatch(new NotifyAdminOfStrongLeadJob($lead));
-        }
+        ], LeadSource::Eligibility);
 
         return $lead;
     }

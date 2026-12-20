@@ -26,8 +26,8 @@ class CountryDataTable extends BaseDataTable
     {
         return Country::query()
             ->select(['countries.id', 'countries.name', 'countries.created_at', 'countries.slug', 'countries.is_active', 'countries.sort_order'])
-            ->when($request->is_active, function ($q, $isActive) {
-                $q->where('countries.is_active', $isActive);
+            ->when($request->active, function ($q, $active) {
+                $q->where('countries.is_active', $active === 'yes');
             });
     }
 }

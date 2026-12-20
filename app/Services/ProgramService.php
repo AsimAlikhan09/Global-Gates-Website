@@ -2,11 +2,10 @@
 
 namespace App\Services;
 
-use App\Http\Requests\Admin\StoreProgramRequest;
-use App\Http\Requests\Admin\UpdateProgramRequest;
+use App\Http\Requests\Admin\ProgramRequest;
 use App\Models\Country;
 use App\Models\Program;
-use App\Support\ContentCache;
+use App\Models\Service;
 
 class ProgramService
 {
@@ -17,6 +16,7 @@ class ProgramService
     {
         return $program->load([
             'country:id,name,slug,flag',
+            'service:id,name,name_ur,slug,is_active',
             'eligibilityForms' => function ($query) {
                 $query->active()->select(['id', 'program_id', 'version', 'is_active']);
             },
@@ -35,27 +35,23 @@ class ProgramService
     {
         return [
             'countries' => Country::query()->select(['id', 'name'])->orderBy('name')->get(),
+            'services' => Service::query()->ordered()->get(['id', 'name']),
         ];
     }
 
-    public function create(StoreProgramRequest $request): Program
+    public function create(ProgramRequest $request): Program
     {
-        ContentCache::flush();
-
         return Program::query()->create($request->validated());
     }
 
-    public function update(UpdateProgramRequest $request, Program $program): Program
+    public function update(ProgramRequest $request, Program $program): Program
     {
         $program->update($request->validated());
-        ContentCache::flush();
-
         return $program;
     }
 
     public function delete(Program $program): void
     {
         $program->delete();
-        ContentCache::flush();
     }
 }

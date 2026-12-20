@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LeadNote extends Model
 {
-    protected $fillable = ['lead_id', 'user_id', 'note', 'follow_up_at'];
+    protected $fillable = ['lead_id', 'user_id', 'note', 'follow_up_at', 'completed_at'];
 
     protected function casts(): array
     {
-        return ['follow_up_at' => 'datetime'];
+        return ['follow_up_at' => 'datetime', 'completed_at' => 'datetime'];
     }
 
     public function lead(): BelongsTo

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ManagedContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,9 +11,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Program extends Model
 {
-    use HasFactory;
+    use HasFactory, ManagedContent;
 
-    protected $fillable = ['country_id', 'name', 'slug', 'code', 'summary', 'checklist', 'is_active', 'sort_order'];
+    protected $fillable = ['country_id', 'service_id', 'name', 'slug', 'code', 'summary', 'checklist', 'meta_title', 'meta_description', 'is_active', 'sort_order'];
 
     protected function casts(): array
     {
@@ -22,6 +23,11 @@ class Program extends Model
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);
+    }
+
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(Service::class);
     }
 
     public function eligibilityForms(): HasMany

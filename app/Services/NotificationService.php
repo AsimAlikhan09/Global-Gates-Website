@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Mail\BookingConfirmationMail;
 use App\Mail\CaseOtpMail;
-use App\Mail\StrongLeadAlertMail;
+use App\Mail\LeadAlertMail;
 use App\Models\CaseFile;
 use App\Models\Consultation;
 use App\Models\Lead;
@@ -51,14 +51,13 @@ class NotificationService
     }
 
     /**
-     * Alert the team about a high-scoring lead.
+     * Tell the office about a new enquiry and what it is for.
      */
-    public function strongLead(Lead $lead): void
+    public function newLead(Lead $lead): void
     {
-        $recipient = config('services.admin_alert_email');
-
-        if ($recipient) {
-            Mail::to($recipient)->send(new StrongLeadAlertMail($lead));
+        if (config('services.admin_alert_email')) {
+            Mail::to(config('services.admin_alert_email'))
+                ->send(new LeadAlertMail($lead->load(['service:id,name', 'package:id,name', 'program:id,name'])));
         }
     }
 }

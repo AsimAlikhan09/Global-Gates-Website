@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\ResponseHelper;
 use App\DataTables\ProgramDataTable;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\StoreProgramRequest;
-use App\Http\Requests\Admin\UpdateProgramRequest;
+use App\Http\Requests\Admin\ProgramRequest;
 use App\Models\Program;
 use App\Services\ProgramService;
 use Illuminate\Http\JsonResponse;
@@ -32,11 +32,11 @@ class ProgramController extends Controller
         return view('admin.programs.create', $this->programs->formOptions());
     }
 
-    public function store(StoreProgramRequest $request): RedirectResponse
+    public function store(ProgramRequest $request): RedirectResponse
     {
         $this->programs->create($request);
 
-        return redirect()->route('admin.programs.index')->with('status', 'Program created.');
+        return ResponseHelper::redirect('admin.programs.index', 'Program created.');
     }
 
     public function edit(Program $program): View
@@ -44,17 +44,17 @@ class ProgramController extends Controller
         return view('admin.programs.edit', ['program' => $program] + $this->programs->formOptions());
     }
 
-    public function update(UpdateProgramRequest $request, Program $program): RedirectResponse
+    public function update(ProgramRequest $request, Program $program): RedirectResponse
     {
         $this->programs->update($request, $program);
 
-        return redirect()->route('admin.programs.index')->with('status', 'Program updated.');
+        return ResponseHelper::redirect('admin.programs.index', 'Program updated.');
     }
 
     public function destroy(Program $program): RedirectResponse
     {
         $this->programs->delete($program);
 
-        return redirect()->route('admin.programs.index')->with('status', 'Program deleted.');
+        return ResponseHelper::redirect('admin.programs.index', 'Program deleted.');
     }
 }

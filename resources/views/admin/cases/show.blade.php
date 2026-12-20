@@ -2,10 +2,6 @@
 
 @section('title', 'Case ' . $caseFile->case_code)
 
-@php
-    $route = $stages->filter(fn ($stage) => $stage->program_id === null || $stage->program_id === $caseFile->program_id)->values();
-@endphp
-
 @section('banner')
     <x-admin.banner :title="$caseFile->case_code" :lead="trim(($caseFile->lead?->name ?? 'Client removed').', '.($caseFile->program?->name ?? 'no programme'), ', ')" :scene="$caseFile->program?->country?->flag ?? 'us'" :back="route('admin.cases.index')" back-label="Cases">
         <div class="flex flex-wrap items-center gap-3">
