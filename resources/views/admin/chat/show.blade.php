@@ -4,7 +4,6 @@
 
 @section('content')
     <div class="mb-4 flex items-center justify-between gap-3">
-        <a href="{{ route('admin.chat.index') }}" class="text-sm text-royal hover:underline">&larr; Back to inbox</a>
         <span class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold {{ $conversation->status === \App\Enums\ChatStatus::Open ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600' }}">
             {{ ucfirst($conversation->status->value) }}
         </span>

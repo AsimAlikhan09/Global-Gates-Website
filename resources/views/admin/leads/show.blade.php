@@ -1,87 +1,103 @@
 @extends('layouts.admin')
 
-@section('title', 'Lead #' . $lead->id)
+@section('title', $lead->name)
+
+@php
+    $at = (int) collect($statuses)->search($lead->status);
+    $digits = preg_replace('/\D/', '', (string) $lead->phone);
+    $questions = trans('site.fields_short');
+    $options = trans('site.options');
+@endphp
+
+@section('banner')
+    <x-admin.banner :title="$lead->name" :lead="$lead->program?->name ?? 'No programme chosen yet'" :scene="$lead->program?->country?->flag ?? 'pk'" :back="route('admin.leads.index')" back-label="Leads">
+        <div class="flex items-center gap-6 rounded-2xl bg-white px-6 py-4">
+            <div class="score-ring" style="--s: {{ (int) $lead->score }}" role="img" aria-label="Score {{ (int) $lead->score }} of 100"><span>{{ (int) $lead->score }}</span></div>
+            <x-ui.stamp :band="$lead->band->value" size="sm" />
+        </div>
+        <x-slot:below>
+            <div class="mt-6 flex flex-wrap gap-3">
+                <a href="https://wa.me/{{ $digits }}" target="_blank" rel="noopener" class="btn-gold"><x-icon name="whatsapp" class="h-5 w-5" />WhatsApp</a>
+                <a href="tel:+{{ $digits }}" class="btn-ghost-light"><x-icon name="phone" class="h-4 w-4" />{{ $lead->phone }}</a>
+                @if ($lead->email)<a href="mailto:{{ $lead->email }}" class="btn-ghost-light"><x-icon name="mail" class="h-4 w-4" />{{ $lead->email }}</a>@endif
+                @if ($lead->caseFile)<a href="{{ route('admin.cases.show', $lead->caseFile) }}" class="btn-ghost-light"><x-icon name="passport" class="h-4 w-4" />{{ $lead->caseFile->case_code }}</a>@endif
+            </div>
+
+            {{-- The pipeline as a flight: pressing a stop moves the client there --}}
+            <form method="POST" action="{{ route('admin.leads.update', $lead) }}" class="flight-moves mt-8" aria-label="Move this client">
+                @csrf
+                @method('PATCH')
+                <div class="flight flight-fixed" style="--p:{{ round($at / max(count($statuses) - 1, 1), 4) }}; --n:{{ max(count($statuses) - 1, 1) }}">
+                    <div class="flight-track">
+                        <span class="flight-done"></span>
+                        @foreach ($statuses as $status)
+                            <button name="status" value="{{ $status->value }}" @if ($loop->index === $at) aria-current="step" @endif title="Move to {{ $status->value }}"
+                                    class="flight-stop {{ $loop->index < $at ? 'is-past' : ($loop->index === $at ? 'is-now' : '') }} {{ $loop->last ? 'is-last' : '' }}" style="--i:{{ $loop->index }}"
+                                    aria-label="Move to {{ $status->value }}"><i></i><span class="flight-label">{{ ucfirst($status->value) }}</span></button>
+                        @endforeach
+                        <span class="flight-plane"><x-icon name="plane" class="h-6 w-6" /></span>
+                    </div>
+                </div>
+                <p class="mt-2 text-sm text-slate-200">Now at <strong class="text-gold-soft">{{ ucfirst($lead->status->value) }}</strong>. Press a stop to move {{ $lead->name }} there.</p>
+            </form>
+        </x-slot:below>
+    </x-admin.banner>
+@endsection
 
 @section('content')
-    <a href="{{ route('admin.leads.index') }}" class="mb-4 inline-block text-sm text-royal hover:underline">&larr; Back to leads</a>
-
-    <div class="grid gap-4 lg:grid-cols-3">
-        <div class="lg:col-span-2 space-y-4">
-            <div class="panel p-5">
-                <div class="flex items-start justify-between">
-                    <div>
-                        <h2 class="font-display text-xl font-bold text-navy">{{ $lead->name }}</h2>
-                        <p class="text-sm text-slate-500">{{ $lead->phone }} @if($lead->email) &middot; {{ $lead->email }} @endif</p>
-                    </div>
-                    <span class="{{ ['strong' => 'badge-emerald', 'possible' => 'badge-amber', 'not_yet' => 'badge-slate'][$lead->band->value] }}">{{ $lead->band->value === 'not_yet' ? 'Not yet' : ucfirst($lead->band->value) }}</span>
-                </div>
-
-                <dl class="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-                    <div><dt class="text-xs text-slate-500">Program</dt><dd class="font-medium text-slate-700">{{ $lead->program?->name ?? '—' }}</dd></div>
-                    <div><dt class="text-xs text-slate-500">Score</dt><dd class="font-medium text-slate-700">{{ $lead->score }}</dd></div>
-                    <div><dt class="text-xs text-slate-500">Source</dt><dd class="font-medium text-slate-700">{{ $lead->source ?? '—' }}</dd></div>
-                    <div><dt class="text-xs text-slate-500">Assignee</dt><dd class="font-medium text-slate-700">{{ $lead->assignee?->name ?? 'Unassigned' }}</dd></div>
-                    <div><dt class="text-xs text-slate-500">Created</dt><dd class="font-medium text-slate-700">{{ $lead->created_at?->format('d M Y, H:i') }}</dd></div>
-                    <div><dt class="text-xs text-slate-500">UTM</dt><dd class="font-medium text-slate-700">{{ $lead->utm_source ?? '—' }}</dd></div>
-                </dl>
-            </div>
-
-            <div class="panel p-5">
-                <h3 class="mb-4 font-display text-base font-bold text-navy">Eligibility answers</h3>
-                <dl class="grid gap-2 text-sm sm:grid-cols-2">
+    <div class="grid items-start gap-5 lg:grid-cols-3">
+        <div class="space-y-5 lg:col-span-2">
+            <section class="panel p-5 sm:p-7">
+                <h3 class="panel-title text-lg">Eligibility answers</h3>
+                <dl class="mt-5 grid gap-x-10 sm:grid-cols-2">
                     @forelse (($lead->answers ?? []) as $key => $value)
-                        <div class="rounded-lg bg-slate-50 px-3 py-2">
-                            <dt class="text-xs text-slate-500">{{ str_replace('_', ' ', $key) }}</dt>
-                            <dd class="text-slate-700">{{ is_array($value) ? implode(', ', $value) : $value }}</dd>
+                        <div class="flex min-h-[48px] items-center justify-between gap-4 border-b border-line py-2.5">
+                            <dt class="text-sm text-muted">{{ $questions[$key] ?? Str::headline($key) }}</dt>
+                            <dd class="text-right font-semibold text-navy">{{ is_array($value) ? implode(', ', $value) : ($options[$value] ?? $value) }}</dd>
                         </div>
                     @empty
-                        <p class="text-slate-500">No answers captured.</p>
+                        <p class="text-muted">This client wrote or booked without taking the eligibility check.</p>
                     @endforelse
                 </dl>
-            </div>
+            </section>
 
-            <div class="panel p-5">
-                <h3 class="mb-4 font-display text-base font-bold text-navy">Activity &amp; notes</h3>
-                <ul class="space-y-3">
-                    @forelse ($lead->notes as $note)
-                        <li class="rounded-lg border border-slate-100 bg-slate-50 px-4 py-3">
-                            <p class="text-sm text-slate-700">{{ $note->note }}</p>
-                            <p class="mt-1 text-xs text-slate-500">
-                                {{ $note->user?->name ?? 'System' }} &middot; {{ $note->created_at?->diffForHumans() }}
-                                @if ($note->follow_up_at) &middot; follow-up {{ $note->follow_up_at->format('d M Y') }} @endif
-                            </p>
-                        </li>
-                    @empty
-                        <li class="text-sm text-slate-500">No notes yet.</li>
-                    @endforelse
-                </ul>
-
-                <form method="POST" action="{{ route('admin.leads.notes.store', $lead) }}" class="mt-4 space-y-3 border-t border-slate-100 pt-4">
+            <section class="panel p-5 sm:p-7">
+                <h3 class="panel-title text-lg">Notes</h3>
+                <form method="POST" action="{{ route('admin.leads.notes.store', $lead) }}" class="mt-5">
                     @csrf
-                    <textarea name="note" rows="3" required placeholder="Add a note…"
-                              class="ctl"></textarea>
-                    <div class="flex items-center gap-3">
-                        <input type="date" name="follow_up_at" class="ctl">
+                    <textarea name="note" rows="3" required aria-label="Note" placeholder="What was said, and what happens next?" class="ctl">{{ old('note') }}</textarea>
+                    <div class="mt-3 flex flex-wrap items-end gap-3">
+                        <div class="w-full sm:w-52">
+                            <label for="follow_up_at" class="ctl-label">Follow up on</label>
+                            <input type="date" id="follow_up_at" name="follow_up_at" value="{{ old('follow_up_at') }}" class="ctl">
+                        </div>
                         <button class="abtn abtn-primary">Add note</button>
                     </div>
+                    @if ($errors->any())<p role="alert" class="mt-2 text-sm font-medium text-rose-700">{{ $errors->first() }}</p>@endif
                 </form>
-            </div>
+                <ol class="log mt-7">
+                    @forelse ($lead->notes as $note)
+                        <li>
+                            <span class="avatar">{{ Str::upper(Str::substr($note->user?->name ?? 'S', 0, 1)) }}</span>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm text-muted"><span class="font-semibold text-navy">{{ $note->user?->name ?? 'System' }}</span>, {{ $note->created_at?->diffForHumans() }}</p>
+                                <p class="mt-1 whitespace-pre-line break-words">{{ $note->note }}</p>
+                                @if ($note->follow_up_at)<p class="mt-2 inline-flex items-center gap-1.5 text-sm font-medium {{ $note->follow_up_at->lt(today()) ? 'text-rose-700' : 'text-royal' }}"><x-icon name="calendar" class="h-4 w-4" />Follow up {{ $note->follow_up_at->format('j M Y') }}</p>@endif
+                            </div>
+                        </li>
+                    @empty
+                        <li class="text-muted">No notes yet. Add one after your first call.</li>
+                    @endforelse
+                </ol>
+            </section>
         </div>
 
-        <div class="space-y-4">
-            <div class="panel p-5">
-                <h3 class="mb-4 font-display text-base font-bold text-navy">Pipeline</h3>
-                <form method="POST" action="{{ route('admin.leads.update', $lead) }}" class="space-y-3">
+        <div class="space-y-5">
+            <section class="panel p-5 sm:p-7">
+                <h3 class="panel-title text-lg">Who looks after this client</h3>
+                <form method="POST" action="{{ route('admin.leads.update', $lead) }}" class="mt-5 space-y-4">
                     @csrf
                     @method('PATCH')
-                    <div>
-                        <label class="ctl-label">Status</label>
-                        <select name="status" class="ctl">
-                            @foreach ($statuses as $status)
-                                <option value="{{ $status->value }}" @selected($lead->status === $status)>{{ ucfirst($status->value) }}</option>
-                            @endforeach
-                        </select>
-                    </div>
                     <div>
                         <label class="ctl-label" for="assigned_to">Assigned to</label>
                         <select name="assigned_to" id="assigned_to" class="ctl">
@@ -92,13 +108,27 @@
                         </select>
                     </div>
                     <div>
-                        <label class="ctl-label">Source</label>
-                        <input type="text" name="source" value="{{ old('source', $lead->source) }}"
-                               class="ctl">
+                        <label class="ctl-label" for="status">Status</label>
+                        <select name="status" id="status" class="ctl">
+                            @foreach ($statuses as $status)
+                                <option value="{{ $status->value }}" @selected($lead->status === $status)>{{ ucfirst($status->value) }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="ctl-label" for="source">Source</label>
+                        <input type="text" name="source" id="source" maxlength="40" value="{{ old('source', $lead->source) }}" class="ctl">
                     </div>
                     <button class="abtn abtn-primary w-full">Save changes</button>
                 </form>
-            </div>
+            </section>
+            <section class="panel overflow-hidden">
+                <dl class="divide-y divide-line px-5 text-sm sm:px-7">
+                    @foreach (['Lead number' => '#'.$lead->id, 'Arrived' => $lead->created_at?->format('j M Y, H:i'), 'Campaign' => $lead->utm_source ?? 'None'] as $label => $value)
+                        <div class="flex justify-between gap-4 py-3.5"><dt class="text-muted">{{ $label }}</dt><dd class="text-right font-semibold text-navy">{{ $value }}</dd></div>
+                    @endforeach
+                </dl>
+            </section>
         </div>
     </div>
 @endsection

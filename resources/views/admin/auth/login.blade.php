@@ -4,13 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sign in — Global Gates Admin</title>
-    <link rel="stylesheet" href="{{ asset('build/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('build/app.css') }}?v={{ filemtime(public_path('build/app.css')) }}">
     <script src="{{ asset('vendor/alpine.min.js') }}" defer></script>
 </head>
 <body class="admin min-h-full">
 <main class="grid min-h-screen grid-rows-[auto_1fr] lg:grid-cols-[1.15fr_1fr] lg:grid-rows-1">
     {{-- Passport cover --}}
-    <section class="relative flex flex-col overflow-hidden bg-navy px-6 py-7 text-white lg:px-14 lg:py-12">
+    <section class="relative isolate flex flex-col overflow-hidden bg-navy px-6 py-7 text-white lg:px-14 lg:py-12">
+        <div class="hero-photos" aria-hidden="true"><x-site.photo scene="pk" class="is-on" /></div>
         <div class="flex items-center gap-3">
             <span class="admin-crest">GG</span>
             <span class="font-display text-lg font-extrabold">Global Gates Consultant</span>

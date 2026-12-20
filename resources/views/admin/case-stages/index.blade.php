@@ -2,8 +2,12 @@
 
 @section('title', 'Case Stages')
 
+@section('actions')
+    <a href="{{ route('admin.case-stages.create') }}" class="btn-gold">New stage</a>
+@endsection
+
 @section('content')
-    <div class="mb-4 flex items-center justify-between">
+    <div class="panel mb-4 p-4">
         <form id="stage-filters" class="flex gap-2">
             <select name="program_id" aria-label="Filter by program" class="ctl">
                 <option value="">All programs</option>
@@ -13,7 +17,6 @@
             </select>
             <button class="abtn abtn-primary">Filter</button>
         </form>
-        <a href="{{ route('admin.case-stages.create') }}" class="abtn abtn-primary">New stage</a>
     </div>
 
     <div class="panel p-4">

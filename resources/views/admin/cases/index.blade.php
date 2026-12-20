@@ -2,11 +2,11 @@
 
 @section('title', 'Cases')
 
-@section('content')
-    <div class="mb-4 flex justify-end">
-        <a href="{{ route('admin.cases.create') }}" class="abtn abtn-primary">New case</a>
-    </div>
+@section('actions')
+    <a href="{{ route('admin.cases.create') }}" class="btn-gold">New case</a>
+@endsection
 
+@section('content')
     <form id="case-filters" class="filter-bar panel p-4">
         <select name="status" aria-label="Filter by status" class="ctl">
             <option value="">All statuses</option>

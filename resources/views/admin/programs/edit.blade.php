@@ -3,7 +3,7 @@
 @section('title', 'Edit program')
 
 @section('content')
-    <form method="POST" action="{{ route('admin.programs.update', $program) }}" class="max-w-2xl panel p-5">
+    <form method="POST" action="{{ route('admin.programs.update', $program) }}" class="panel max-w-4xl p-5 sm:p-8">
         @method('PUT')
         @include('admin.programs._form', ['program' => $program])
         <div class="mt-5 flex gap-3">

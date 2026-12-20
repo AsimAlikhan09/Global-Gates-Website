@@ -3,7 +3,7 @@
 @section('title', 'Edit eligibility form')
 
 @section('content')
-    <form method="POST" action="{{ route('admin.eligibility-forms.update', $form) }}" class="max-w-2xl panel p-5">
+    <form method="POST" action="{{ route('admin.eligibility-forms.update', $form) }}" class="panel max-w-4xl p-5 sm:p-8">
         @method('PUT')
         @include('admin.eligibility-forms._form', ['form' => $form])
         <div class="mt-5 flex gap-3">

@@ -3,7 +3,7 @@
 @section('title', 'Edit story')
 
 @section('content')
-    <form method="POST" action="{{ route('admin.stories.update', $story) }}" class="max-w-2xl panel p-5">
+    <form method="POST" action="{{ route('admin.stories.update', $story) }}" class="panel max-w-4xl p-5 sm:p-8">
         @method('PUT')
         @include('admin.stories._form', ['story' => $story])
         <div class="mt-5 flex gap-3">

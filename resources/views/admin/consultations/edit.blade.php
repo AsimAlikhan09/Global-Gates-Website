@@ -3,8 +3,6 @@
 @section('title', 'Consultation #' . $consultation->id)
 
 @section('content')
-    <a href="{{ route('admin.consultations.index') }}" class="mb-4 inline-block text-sm text-royal hover:underline">&larr; Back to consultations</a>
-
     <div class="grid gap-4 lg:grid-cols-3">
         <div class="panel p-5 lg:col-span-2">
             <h2 class="font-display text-xl font-bold text-navy">{{ $consultation->lead?->name ?? 'Lead' }}</h2>

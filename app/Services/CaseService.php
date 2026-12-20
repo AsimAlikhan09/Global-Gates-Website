@@ -45,7 +45,8 @@ class CaseService
     {
         return $caseFile->load([
             'lead:id,name,phone,email',
-            'program:id,name',
+            'program:id,name,country_id',
+            'program.country:id,flag',
             'stage:id,name,client_message,sort_order',
             'updates.stage:id,name',
         ]);

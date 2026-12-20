@@ -3,7 +3,7 @@
 @section('title', 'New post')
 
 @section('content')
-    <form method="POST" action="{{ route('admin.posts.store') }}" class="max-w-2xl panel p-5">
+    <form method="POST" action="{{ route('admin.posts.store') }}" class="panel max-w-4xl p-5 sm:p-8">
         @include('admin.posts._form', ['post' => null])
         <div class="mt-5 flex gap-3">
             <button class="abtn abtn-primary">Save</button>

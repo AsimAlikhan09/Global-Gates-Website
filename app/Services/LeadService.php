@@ -32,7 +32,9 @@ class LeadService
     public function detail(Lead $lead): Lead
     {
         return $lead->load([
-            'program:id,name',
+            'program:id,name,country_id',
+            'program.country:id,flag',
+            'caseFile:id,lead_id,case_code',
             'assignee:id,name',
             'notes.user:id,name',
         ]);

@@ -2,10 +2,11 @@
 
 @section('title', 'Stories')
 
+@section('actions')
+    <a href="{{ route('admin.stories.create') }}" class="btn-gold">New story</a>
+@endsection
+
 @section('content')
-    <div class="mb-4 flex justify-end">
-        <a href="{{ route('admin.stories.create') }}" class="abtn abtn-primary">New story</a>
-    </div>
     <div class="panel p-4">
         <table id="dt" class="display w-full"></table>
     </div>

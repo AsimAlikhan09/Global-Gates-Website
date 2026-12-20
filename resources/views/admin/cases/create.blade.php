@@ -3,7 +3,7 @@
 @section('title', 'New case')
 
 @section('content')
-    <form method="POST" action="{{ route('admin.cases.store') }}" class="max-w-2xl panel p-5">
+    <form method="POST" action="{{ route('admin.cases.store') }}" class="panel max-w-4xl p-5 sm:p-8">
         @csrf
 
         @if ($errors->any())

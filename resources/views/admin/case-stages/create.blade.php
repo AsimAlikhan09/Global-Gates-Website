@@ -3,7 +3,7 @@
 @section('title', 'New case stage')
 
 @section('content')
-    <form method="POST" action="{{ route('admin.case-stages.store') }}" class="max-w-2xl panel p-5">
+    <form method="POST" action="{{ route('admin.case-stages.store') }}" class="panel max-w-4xl p-5 sm:p-8">
         @csrf
         @include('admin.case-stages._form')
         <div class="mt-5 flex gap-3">

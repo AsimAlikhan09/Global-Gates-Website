@@ -2,21 +2,29 @@
 
 @section('title', 'Case ' . $caseFile->case_code)
 
-@section('content')
-    <a href="{{ route('admin.cases.index') }}" class="mb-4 inline-block text-sm text-royal hover:underline">&larr; Back to cases</a>
+@php
+    $route = $stages->filter(fn ($stage) => $stage->program_id === null || $stage->program_id === $caseFile->program_id)->values();
+@endphp
 
+@section('banner')
+    <x-admin.banner :title="$caseFile->case_code" :lead="trim(($caseFile->lead?->name ?? 'Client removed').', '.($caseFile->program?->name ?? 'no programme'), ', ')" :scene="$caseFile->program?->country?->flag ?? 'us'" :back="route('admin.cases.index')" back-label="Cases">
+        <div class="flex flex-wrap items-center gap-3">
+            <span class="rounded-full border border-white/50 px-4 py-2 text-sm font-semibold text-white">{{ ucfirst(str_replace('_', ' ', $caseFile->status->value)) }}</span>
+            @if ($caseFile->lead)<a href="{{ route('admin.leads.show', $caseFile->lead) }}" class="btn-gold">Open client</a>@endif
+        </div>
+        @if ($route->count() > 1)
+            <x-slot:below>
+                <x-site.route-stages class="mt-10 hidden lg:flex" :names="$route->pluck('name')" :at="(int) $route->search(fn ($stage) => $stage->id === $caseFile->stage_id)" />
+            </x-slot:below>
+        @endif
+    </x-admin.banner>
+@endsection
+
+@section('content')
     <div class="grid gap-4 lg:grid-cols-3">
         <div class="space-y-4 lg:col-span-2">
             <div class="panel p-5">
-                <div class="flex items-start justify-between">
-                    <div>
-                        <h2 class="font-display text-xl font-bold text-navy">{{ $caseFile->case_code }}</h2>
-                        <p class="text-sm text-slate-500">{{ $caseFile->lead?->name }} &middot; {{ $caseFile->lead?->phone }}</p>
-                    </div>
-                    <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold capitalize text-slate-600">{{ str_replace('_', ' ', $caseFile->status->value) }}</span>
-                </div>
-
-                <dl class="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+                <dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
                     <div><dt class="text-xs text-slate-500">Program</dt><dd class="font-medium text-slate-700">{{ $caseFile->program?->name ?? '—' }}</dd></div>
                     <div><dt class="text-xs text-slate-500">Stage</dt><dd class="font-medium text-slate-700">{{ $caseFile->stage?->name ?? 'Not set' }}</dd></div>
                     <div><dt class="text-xs text-slate-500">Opened</dt><dd class="font-medium text-slate-700">{{ $caseFile->created_at?->format('d M Y') }}</dd></div>

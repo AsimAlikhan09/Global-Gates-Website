@@ -2,10 +2,11 @@
 
 @section('title', 'FAQs')
 
+@section('actions')
+    <a href="{{ route('admin.faqs.create') }}" class="btn-gold">New FAQ</a>
+@endsection
+
 @section('content')
-    <div class="mb-4 flex justify-end">
-        <a href="{{ route('admin.faqs.create') }}" class="abtn abtn-primary">New FAQ</a>
-    </div>
     <div class="panel p-4">
         <table id="dt" class="display w-full"></table>
     </div>

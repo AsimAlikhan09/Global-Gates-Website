@@ -2,10 +2,11 @@
 
 @section('title', 'Programs')
 
+@section('actions')
+    <a href="{{ route('admin.programs.create') }}" class="btn-gold">New program</a>
+@endsection
+
 @section('content')
-    <div class="mb-4 flex justify-end">
-        <a href="{{ route('admin.programs.create') }}" class="abtn abtn-primary">New program</a>
-    </div>
     <div class="panel p-4">
         <table id="dt" class="display w-full"></table>
     </div>

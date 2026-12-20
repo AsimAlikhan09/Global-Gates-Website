@@ -2,10 +2,11 @@
 
 @section('title', 'Eligibility Forms')
 
+@section('actions')
+    <a href="{{ route('admin.eligibility-forms.create') }}" class="btn-gold">New form</a>
+@endsection
+
 @section('content')
-    <div class="mb-4 flex justify-end">
-        <a href="{{ route('admin.eligibility-forms.create') }}" class="abtn abtn-primary">New form</a>
-    </div>
     <div class="panel p-4">
         <table id="dt" class="display w-full"></table>
     </div>

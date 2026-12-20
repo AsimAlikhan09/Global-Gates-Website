@@ -321,7 +321,7 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .gg-chat-pop { animation: gg-chat-pop 0.22s var(--gg-ease) both; }
-.gg-chat-scroll { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; overscroll-behavior: contain; overflow-x: hidden; }
+.gg-chat-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.3) transparent; overscroll-behavior: contain; overflow-x: hidden; }
 .gg-chip[aria-pressed="true"] { border-color: var(--gg-royal); background: var(--gg-ice); }
 .gg-launcher-open, .gg-launcher-close { grid-area: 1 / 1; transition: opacity 0.2s var(--gg-ease), transform 0.2s var(--gg-ease); }
 .gg-launcher-close, .gg-launcher[aria-expanded="true"] .gg-launcher-open { opacity: 0; transform: rotate(-45deg) scale(0.7); }
@@ -429,6 +429,34 @@
     .reason-gate { @apply flex min-h-[19rem] flex-col items-center justify-end px-7 pb-10 text-center; border-radius: 999px 999px 0.75rem 0.75rem; background: rgba(11, 31, 75, 0.74); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.3); }
     .team-member .gate { @apply bg-navy; transition: transform 0.35s var(--gg-ease); transform-origin: bottom; }
     .team-member:hover .gate { transform: scale(1.03); }
+
+    /* Guide page */
+    .read-bar { @apply pointer-events-none fixed inset-x-0 top-[4.5rem] z-30 h-1; --p: 0; }
+    .read-bar > i { @apply block h-full origin-left bg-gold rtl:origin-right; transform: scaleX(var(--p)); }
+    .read-bar > span { @apply absolute top-1 grid h-8 w-8 place-items-center rounded-b-full bg-gold text-navy; inset-inline-start: calc(var(--p) * (100% - 2rem)); opacity: min(1, var(--p) * 20); }
+    .read-cover { @apply relative isolate overflow-hidden bg-navy text-white; }
+    .read-cover .hero-photos::after, .read-next .hero-photos::after { background: linear-gradient(to top, rgba(11, 31, 75, 0.96) 12%, rgba(11, 31, 75, 0.6) 50%, rgba(11, 31, 75, 0.25) 78%, rgba(11, 31, 75, 0.5)); }
+    .read-lead { @apply mb-8 text-balance border-b border-line pb-8 font-display text-2xl font-bold leading-snug tracking-tight text-navy sm:text-3xl sm:leading-snug; }
+    .prose-read { @apply max-w-[68ch] text-lg leading-[1.8]; }
+    .prose-read p { @apply mb-6; }
+    .prose-read h2 { @apply mt-12 text-2xl font-extrabold tracking-tight text-navy sm:text-3xl; }
+    .prose-read ul { @apply list-none ps-0; }
+    .prose-read ul > li { @apply relative mb-3 ps-8; }
+    .prose-read ul > li::before { content: ''; @apply absolute start-1 top-[0.65em] h-2.5 w-2.5 rounded-full border-2 border-gold; }
+    .prose-read blockquote { @apply my-10 rounded-2xl bg-ice px-7 py-6 font-display text-xl font-bold text-navy; }
+    .prose-read img { @apply my-8 w-full rounded-2xl; }
+    .read-share { @apply inline-flex min-h-[44px] items-center gap-2 rounded-full border border-slate-300 px-5 text-sm font-semibold text-navy transition hover:border-navy hover:bg-navy hover:text-white; }
+    .read-pass { @apply overflow-hidden rounded-2xl bg-navy shadow-e2; box-shadow: inset 0 0 0 1px rgba(227, 197, 103, 0.55); }
+    .read-pass-line { @apply relative grid h-6 flex-1 place-items-center text-gold-soft; background: linear-gradient(to right, rgba(255, 255, 255, 0.45) 55%, transparent 0) center / 10px 2px repeat-x; }
+    .read-pass-line > svg { @apply box-content bg-navy px-1.5; }
+    .read-pass-tear { @apply relative border-t-2 border-dashed border-white/35; }
+    .read-pass-tear::before, .read-pass-tear::after { content: ''; @apply absolute -top-3 h-6 w-6 rounded-full; background: var(--gg-marble); }
+    .read-pass-tear::before { inset-inline-start: -0.75rem; }
+    .read-pass-tear::after { inset-inline-end: -0.75rem; }
+    .read-next { @apply relative isolate block overflow-hidden bg-navy text-white; }
+    .read-next-arrow { transition: translate 0.25s var(--gg-ease); }
+    .read-next:hover .read-next-arrow { translate: 0.5rem 0; }
+    [dir='rtl'] .read-next:hover .read-next-arrow { translate: -0.5rem 0; }
 
     /* Guides */
     .post-card { @apply flex flex-col overflow-hidden rounded-2xl bg-white shadow-e2; }
@@ -567,7 +595,7 @@
     }
     .avatar { @apply grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ice font-display text-sm font-bold text-royal; }
     .nav-link {
-        @apply relative flex min-h-[40px] items-center gap-3 whitespace-nowrap rounded-lg px-[11px] text-sm font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-navy;
+        @apply relative flex min-h-[40px] items-center gap-3 whitespace-nowrap rounded-lg px-[11px] text-sm font-medium text-slate-200 transition-colors duration-150 hover:bg-white/10 hover:text-white;
     }
     .nav-link > svg { transition: transform 0.2s var(--gg-ease); }
     .nav-link:hover > svg { transform: scale(1.15); }
@@ -577,9 +605,10 @@
     .side-offset { transition: padding 0.22s var(--gg-ease); }
     .side-text { @apply whitespace-nowrap; transition: opacity 0.15s; }
     .side-nav { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
-    .side-group { @apply relative overflow-hidden px-3 pb-1.5 pt-5 text-xs font-medium text-slate-500; }
-    .side-badge { @apply rounded-full bg-royal px-2 py-0.5 text-xs font-bold text-white; }
-    .side-user { @apply flex items-center gap-3 overflow-hidden border-t border-line px-4 py-4; }
+    .side-group { @apply relative overflow-hidden px-3 pb-1.5 pt-5 text-xs font-medium text-slate-300; }
+    .side-badge { @apply rounded-full bg-gold-soft px-2 py-0.5 text-xs font-bold text-navy; }
+    .nav-link[aria-current] .side-badge { @apply bg-navy text-white; }
+    .side-user { @apply flex items-center gap-3 overflow-hidden border-t border-white/15 px-4 py-4; }
     .side-tip {
         @apply pointer-events-none fixed z-50 whitespace-nowrap rounded-lg bg-navy px-3 py-1.5 text-sm font-medium text-white;
         left: 5rem;
@@ -595,15 +624,30 @@
         .rail .side-offset { padding-left: 4.5rem; }
         .rail .side-text { @apply pointer-events-none opacity-0; }
         .rail .nav-link { @apply pl-[0.9rem]; }
-        .rail .side-group::after { content: ''; @apply absolute inset-x-3 bottom-3 border-t border-line; }
+        .rail .side-group::after { content: ''; @apply absolute inset-x-3 bottom-3 border-t border-white/20; }
         .rail .side-group:first-child::after { @apply hidden; }
         .rail .side-badge { @apply absolute right-0.5 top-0.5 px-1.5 text-[11px] leading-4; }
         .rail .side-user { @apply flex-col px-0; }
         .rail .side-user > .side-text { @apply hidden; }
     }
-    .nav-link[aria-current] { @apply bg-navy text-white; }
+    .nav-link[aria-current] { @apply bg-gold-soft font-semibold text-navy; }
+    .side .avatar { @apply bg-white/15 text-gold-soft; }
 
-    .panel { @apply rounded-xl border border-line bg-white; }
+    .admin-banner { @apply relative isolate mb-5 overflow-hidden rounded-2xl bg-navy px-5 py-7 text-white sm:px-8 sm:py-9; }
+    .admin-foot { @apply relative isolate mt-6 overflow-hidden bg-navy text-white; }
+    .admin-foot nav > * { @apply inline-flex min-h-[40px] items-center text-slate-100 hover:text-gold-soft; }
+    .panel { @apply rounded-2xl border border-line bg-white; }
+    .flight-moves .flight-stop { @apply z-10; }
+    .flight-stop.is-now > i { @apply invisible; }
+    .flight-moves .flight-stop:not(.is-now):hover > i { @apply scale-150 border-gold-soft; transition: transform 0.2s var(--gg-ease); }
+    .flight-moves .flight-stop:hover .flight-label { @apply text-white underline; }
+    .score-ring { @apply grid h-20 w-20 shrink-0 place-items-center rounded-full; background: conic-gradient(var(--gg-gold) calc(var(--s) * 1%), #e2e8f0 0); }
+    .score-ring > span { @apply grid h-16 w-16 place-items-center rounded-full bg-white font-display text-2xl font-extrabold text-navy; }
+    .log > li { @apply relative flex gap-4 pb-6 last:pb-0; }
+    .log > li:not(:last-child)::before { content: ''; @apply absolute bottom-0 start-[1.1rem] top-10 border-s-2 border-dashed border-line; }
+    .cell-name { @apply inline-flex items-center gap-3 font-semibold text-navy; }
+    .cell-score { @apply inline-flex items-center gap-2 font-semibold; }
+    .cell-score > i { @apply h-1.5 w-12 rounded-full; background: linear-gradient(to right, var(--gg-gold) var(--s), #e2e8f0 0); }
     .panel-title { @apply font-display text-base font-bold text-navy; }
     .row-link { @apply font-semibold text-royal hover:underline; }
 
@@ -700,6 +744,7 @@
 }
 .admin table.dataTable tbody td span { white-space: nowrap; }
 .admin table.dataTable tbody tr { background: #fff; }
+.admin table.dataTable tbody tr:has(.row-link) { cursor: pointer; }
 .admin table.dataTable tbody tr:hover > td { background: var(--gg-marble); }
 .admin table.dataTable .text-right { text-align: right; font-variant-numeric: tabular-nums; }
 .admin .dataTables_wrapper .dataTables_info,
