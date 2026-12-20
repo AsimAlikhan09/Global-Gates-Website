@@ -11,13 +11,13 @@
     </div>
 
     <div class="grid gap-4 lg:grid-cols-3">
-        <div class="flex h-[72vh] flex-col rounded-xl border border-slate-200 bg-white lg:col-span-2">
+        <div class="flex h-[72vh] flex-col panel lg:col-span-2">
             <div id="thread" class="flex-1 space-y-3 overflow-y-auto p-5">
                 @foreach ($conversation->messages as $message)
                     <div class="flex {{ $message->sender === \App\Enums\ChatSender::Visitor ? 'justify-start' : 'justify-end' }}" data-message-id="{{ $message->id }}">
                         <div class="max-w-[80%] rounded-2xl px-4 py-2 text-sm {{ $message->sender === \App\Enums\ChatSender::Visitor ? 'rounded-bl-sm bg-slate-100 text-slate-700' : 'rounded-br-sm bg-royal text-white' }}">
                             <p class="whitespace-pre-line break-words">{{ $message->body }}</p>
-                            <span class="mt-1 block text-[10px] {{ $message->sender === \App\Enums\ChatSender::Visitor ? 'text-slate-400' : 'text-white/70' }}">{{ $message->created_at?->format('d M, H:i') }}</span>
+                            <span class="mt-1 block text-[10px] {{ $message->sender === \App\Enums\ChatSender::Visitor ? 'text-slate-500' : 'text-white/70' }}">{{ $message->created_at?->format('d M, H:i') }}</span>
                         </div>
                     </div>
                 @endforeach
@@ -26,52 +26,52 @@
             <form id="reply-form" class="border-t border-slate-200 p-3">
                 <div class="flex items-end gap-2">
                     <textarea id="reply-body" rows="2" required maxlength="2000" placeholder="Write a reply…"
-                              class="flex-1 resize-none rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-royal focus:outline-none"></textarea>
-                    <button class="rounded-lg bg-royal px-4 py-2.5 text-sm font-semibold text-white">Send</button>
+                              class="ctl flex-1 resize-none"></textarea>
+                    <button class="abtn abtn-primary">Send</button>
                 </div>
                 <p id="reply-error" class="mt-1 hidden text-xs text-rose-600"></p>
             </form>
         </div>
 
         <aside class="space-y-4">
-            <div class="rounded-xl border border-slate-200 bg-white p-5">
-                <h3 class="mb-3 font-display text-sm font-bold text-navy">Visitor</h3>
+            <div class="panel p-5">
+                <h3 class="mb-4 font-display text-base font-bold text-navy">Visitor</h3>
                 <dl class="space-y-3 text-sm">
                     <div>
-                        <dt class="text-xs uppercase text-slate-400">Name</dt>
+                        <dt class="text-xs text-slate-500">Name</dt>
                         <dd class="font-medium text-slate-700">{{ $conversation->visitor_name }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs uppercase text-slate-400">WhatsApp</dt>
+                        <dt class="text-xs text-slate-500">WhatsApp</dt>
                         <dd class="font-medium text-slate-700">
                             <a href="tel:{{ $conversation->visitor_phone }}" class="text-royal hover:underline">{{ $conversation->visitor_phone }}</a>
                         </dd>
                     </div>
                     <div>
-                        <dt class="text-xs uppercase text-slate-400">Started from</dt>
+                        <dt class="text-xs text-slate-500">Started from</dt>
                         <dd class="break-all font-medium text-slate-700">{{ $conversation->started_from ?: '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs uppercase text-slate-400">Started</dt>
+                        <dt class="text-xs text-slate-500">Started</dt>
                         <dd class="font-medium text-slate-700">{{ $conversation->created_at?->format('d M Y, H:i') }}</dd>
                     </div>
                 </dl>
             </div>
 
             @if ($conversation->lead)
-                <div class="rounded-xl border border-slate-200 bg-white p-5">
-                    <h3 class="mb-3 font-display text-sm font-bold text-navy">Linked lead</h3>
+                <div class="panel p-5">
+                    <h3 class="mb-4 font-display text-base font-bold text-navy">Linked lead</h3>
                     <a href="{{ route('admin.leads.show', $conversation->lead) }}" class="text-sm font-semibold text-royal hover:underline">
                         Lead #{{ $conversation->lead->id }} · {{ $conversation->lead->name }}
                     </a>
-                    <p class="mt-1 text-xs text-slate-400">{{ $conversation->lead->phone }}@if($conversation->lead->email) · {{ $conversation->lead->email }}@endif</p>
+                    <p class="mt-1 text-xs text-slate-500">{{ $conversation->lead->phone }}@if($conversation->lead->email) · {{ $conversation->lead->email }}@endif</p>
                 </div>
             @endif
 
             @if ($conversation->status === \App\Enums\ChatStatus::Open)
-                <form method="POST" action="{{ route('admin.chat.close', $conversation) }}" class="rounded-xl border border-slate-200 bg-white p-5">
+                <form method="POST" action="{{ route('admin.chat.close', $conversation) }}" class="panel p-5">
                     @csrf
-                    <button class="w-full rounded-lg border border-slate-300 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Close conversation</button>
+                    <button class="abtn abtn-quiet w-full">Close conversation</button>
                 </form>
             @endif
         </aside>
@@ -109,7 +109,7 @@
                 p.className = 'whitespace-pre-line break-words';
                 p.textContent = text;
                 var meta = document.createElement('span');
-                meta.className = 'mt-1 block text-[10px] ' + (sender === 'visitor' ? 'text-slate-400' : 'text-white/70');
+                meta.className = 'mt-1 block text-[10px] ' + (sender === 'visitor' ? 'text-slate-500' : 'text-white/70');
                 meta.textContent = time;
                 bubble.appendChild(p);
                 bubble.appendChild(meta);
@@ -146,14 +146,15 @@
             });
 
             // Live updates for this conversation.
-            if (window.GGChatAdmin) {
+            document.addEventListener('DOMContentLoaded', function () {
+                if (! window.GGChatAdmin) return;
                 window.GGChatAdmin.conversationUuid = conversationUuid;
                 window.GGChatAdmin.onMessage(function (data) {
                     if (data.conversation_uuid !== conversationUuid) return;
                     var time = new Date(data.created_at).toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
                     append(data.sender, data.body, time, data.id);
                 });
-            }
+            });
         })();
     </script>
 @endpush

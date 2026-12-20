@@ -36,6 +36,11 @@
         'target' => '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',
         'eye' => '<path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/>',
         'refresh' => '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5.5V11h-5.5"/>',
+        'chat' => '<path d="M4 5.5h16v11H10l-4.5 3.5v-3.5H4v-11Z"/><path d="M8 9.5h8M8 12.8h5"/>',
+        'search' => '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+        'logout' => '<path d="M14 4H5v16h9M10 12h10M16.5 8.5 20 12l-3.5 3.5"/>',
+        'question' => '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1 .8-1 1.7M12 16.5h.01"/>',
+        'external' => '<path d="M14 4h6v6M20 4l-9 9M10 5H4v15h15v-6"/>',
         'send' => '<path d="M4 11.5 20 4l-6.5 16-2.2-6.3L4 11.5Z"/>',
     ];
     $body = $paths[$name] ?? $paths['globe'];

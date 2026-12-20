@@ -25,6 +25,7 @@
     var thread = root.querySelector('[data-gg-thread]');
     var startForm = root.querySelector('[data-gg-chat-start]');
     var sendForm = root.querySelector('[data-gg-chat-send]');
+    var restart = root.querySelector('[data-gg-chat-restart]');
     var sendBody = root.querySelector('[data-gg-send-body]');
     var startError = root.querySelector('[data-gg-chat-error]');
     var sendError = root.querySelector('[data-gg-chat-send-error]');
@@ -101,6 +102,7 @@
 
     function setOpen(next) {
         isOpen = next;
+        launcher.setAttribute('aria-expanded', String(next));
         if (next) {
             panel.hidden = false;
             animate();
@@ -113,6 +115,7 @@
             schedulePoll();
         } else {
             panel.hidden = true;
+            launcher.focus({ preventScroll: true });
             schedulePoll();
         }
     }
@@ -170,7 +173,8 @@
                 renderMessages(data.messages);
                 if (data.status === 'closed') {
                     systemNotice(cfg.closed);
-                    sendBody.disabled = true;
+                    sendForm.hidden = true;
+                    restart.hidden = false;
                 }
             })
             .catch(function () {});
@@ -189,21 +193,20 @@
         store(null);
         thread.innerHTML = '';
         setView('form');
-        sendBody.disabled = false;
+        sendForm.hidden = false;
+        restart.hidden = true;
         if (socket) { try { socket.disconnect(); } catch (e) {} socket = null; }
     }
 
     /* ---- Public actions ---- */
 
-    launcher.addEventListener('click', function () {
-        if (! uuid) {
-            // Make sure the socket-less state is clean before opening the form.
-            setOpen(true);
-            return;
-        }
-        setOpen(! isOpen);
+    launcher.addEventListener('click', function () { setOpen(! isOpen); });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && isOpen) setOpen(false);
     });
     root.querySelector('[data-gg-chat-close]').addEventListener('click', function () { setOpen(false); });
+
+    restart.addEventListener('click', resetConversation);
 
     root.querySelector('[data-gg-chat-teaser-close]').addEventListener('click', hideTeaser);
     root.querySelector('[data-gg-chat-teaser-open]').addEventListener('click', function () { setOpen(true); });
@@ -212,7 +215,11 @@
         chip.addEventListener('click', function () {
             var first = startForm.querySelector('[data-gg-first-message]');
             first.value = chip.getAttribute('data-gg-chip');
-            first.focus();
+            root.querySelectorAll('[data-gg-chip]').forEach(function (other) {
+                other.setAttribute('aria-pressed', String(other === chip));
+            });
+            var empty = Array.prototype.find.call(startForm.querySelectorAll('[required]'), function (field) { return ! field.value; });
+            (empty || first).focus();
         });
     });
 

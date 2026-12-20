@@ -39,7 +39,8 @@
     }
 
     h1, h2, h3, h4 {
-        @apply font-display text-ink;
+        /* Colour is inherited, so headings stay readable on navy sections. */
+        @apply font-display;
         text-wrap: balance;
     }
 
@@ -266,8 +267,34 @@
     }
 }
 
+/* Keyframes live here because Tailwind drops config keyframes that no animate-* utility uses. */
+@keyframes route-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+}
+@keyframes stamp-in {
+    0% { opacity: 0; transform: scale(1.6) rotate(-8deg); }
+    60% { opacity: 1; transform: scale(0.94) rotate(-3deg); }
+    100% { opacity: 1; transform: scale(1) rotate(-3deg); }
+}
+@keyframes flap-in {
+    from { opacity: 0; transform: translateY(6px) rotateX(-70deg); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes pin-pulse {
+    0%, 100% { opacity: 0.35; transform: scale(1); }
+    50% { opacity: 0.1; transform: scale(2.1); }
+}
+@keyframes fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+}
+
 /* Alpine.js: hide elements until the component is initialised. */
 [x-cloak] { display: none !important; }
+
+/* `hidden` must win over display utilities such as .flex on the same element. */
+[hidden] { display: none !important; }
 
 /* Live chat: smooth open for the panel and teaser (respects reduced motion
    via the global animation-duration override above). */
@@ -276,3 +303,135 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .gg-chat-pop { animation: gg-chat-pop 0.22s var(--gg-ease) both; }
+.gg-chat-scroll { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; overscroll-behavior: contain; overflow-x: hidden; }
+.gg-chip[aria-pressed="true"] { border-color: var(--gg-royal); background: var(--gg-ice); }
+.gg-launcher-open, .gg-launcher-close { grid-area: 1 / 1; transition: opacity 0.2s var(--gg-ease), transform 0.2s var(--gg-ease); }
+.gg-launcher-close, .gg-launcher[aria-expanded="true"] .gg-launcher-open { opacity: 0; transform: rotate(-45deg) scale(0.7); }
+.gg-launcher[aria-expanded="true"] .gg-launcher-close { opacity: 1; transform: none; }
+
+/* =========================================================================
+   Admin office: same passport materials, denser and quieter
+   ========================================================================= */
+@layer components {
+    body.admin { @apply bg-[#f1f4f9]; }
+    .admin-crest {
+        @apply grid h-10 w-10 shrink-0 place-items-center rounded-lg font-display text-sm font-extrabold text-navy;
+        background-image: var(--gg-brass);
+    }
+    .avatar { @apply grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ice font-display text-sm font-bold text-royal; }
+    .nav-link {
+        @apply flex min-h-[40px] items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-navy;
+    }
+    .nav-link[aria-current] { @apply bg-navy text-white; }
+
+    .panel { @apply rounded-xl border border-line bg-white; }
+    .panel-title { @apply font-display text-base font-bold text-navy; }
+    .row-link { @apply font-semibold text-royal hover:underline; }
+
+    .ctl {
+        @apply w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-ink transition
+               placeholder:text-slate-500 focus:border-royal focus:outline-none focus:ring-4 focus:ring-royal/10;
+    }
+    .filter-bar { @apply mb-4 flex flex-wrap gap-3; }
+    .filter-bar > * { flex: 1 1 8rem; }
+    .filter-bar > div { @apply flex gap-2; flex-basis: 14rem; }
+    .ctl-label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
+    .abtn {
+        @apply inline-flex min-h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition;
+    }
+    .abtn-primary { @apply bg-royal text-white hover:bg-navy; }
+    .abtn-quiet { @apply border border-slate-300 bg-white text-slate-700 hover:border-navy hover:text-navy; }
+
+    /* Route map */
+    .map-pin {
+        @apply absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-3 sm:w-3;
+        box-shadow: 0 0 0 4px rgba(227, 197, 103, 0.25);
+    }
+    .map-label { @apply absolute whitespace-nowrap rounded bg-navy/80 px-1.5 text-xs font-medium text-white sm:text-sm; }
+    .map-label-below { transform: translate(-50%, 0.6rem); }
+    .map-label-left { transform: translate(calc(-100% - 0.75rem), -50%); }
+
+    /* Client journey */
+    .journey { @apply grid gap-1 md:grid-cols-7 md:gap-0; }
+    .journey > li { @apply relative; }
+    .journey > li:not(:last-child)::after {
+        content: '';
+        @apply absolute border-dashed border-slate-300 md:left-1/2 md:top-7 md:h-0 md:w-full md:border-t-2;
+    }
+    .journey-stop {
+        @apply relative z-10 flex items-center gap-4 rounded-lg px-2 py-1.5 text-muted transition hover:text-royal md:flex-col md:gap-2 md:py-0;
+    }
+    .journey-dot {
+        @apply grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-slate-300 bg-white font-display text-lg font-extrabold tabular-nums transition md:h-14 md:w-14 md:text-xl;
+    }
+    .journey-stop:hover .journey-dot { @apply border-royal; }
+    .journey-stop.has-leads { @apply text-navy; }
+    .journey-stop.has-leads .journey-dot { @apply border-navy bg-navy text-white; }
+    .journey-stop.has-leads:hover .journey-dot { @apply border-royal bg-royal; }
+
+    /* Daily leads chart */
+    .chart-grid {
+        background: linear-gradient(var(--gg-line), var(--gg-line)) top / 100% 1px no-repeat,
+                    linear-gradient(var(--gg-line), var(--gg-line)) center / 100% 1px no-repeat,
+                    linear-gradient(#94a3b8, #94a3b8) bottom / 100% 1px no-repeat;
+    }
+    .chart-col { @apply relative flex h-full flex-1 items-end justify-center hover:bg-royal/5; }
+    .chart-bar { @apply flex w-1/2 max-w-[24px] flex-col gap-0.5 overflow-hidden rounded-t-[4px]; }
+    .chart-tip { @apply pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded-lg bg-navy px-3 py-2 text-xs leading-5 text-white; }
+    .chart-col:hover .chart-tip { @apply block; }
+
+    /* Machine-readable strip of a passport data page */
+    .mrz {
+        @apply overflow-hidden whitespace-nowrap border-t border-line bg-white px-6 py-4 text-sm leading-6 text-slate-500;
+        font-family: ui-monospace, Consolas, monospace;
+        letter-spacing: 0.12em;
+    }
+}
+
+/* DataTables: class names live in vendor JS, so these stay out of @layer. */
+.admin .dataTables_wrapper { overflow-x: auto; color: var(--gg-slate); font-size: 0.875rem; }
+.admin .dataTables_wrapper .dataTables_filter input,
+.admin .dataTables_wrapper .dataTables_length select {
+    min-height: 40px;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.625rem;
+    background: #fff;
+    padding: 0.4rem 0.75rem;
+    color: var(--gg-ink);
+}
+.admin .dataTables_wrapper .dataTables_filter input { width: 15rem; max-width: 100%; margin: 0; }
+.admin .dataTables_wrapper .dataTables_filter { margin-bottom: 0.75rem; }
+.admin table.dataTable { border-collapse: collapse; border-bottom: 0; }
+.admin table.dataTable thead th {
+    border-bottom: 1px solid #cbd5e1;
+    padding: 0.7rem 0.75rem;
+    text-align: left;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--gg-slate);
+    white-space: nowrap;
+    cursor: pointer;
+}
+.admin table.dataTable thead th.text-royal { color: var(--gg-royal); }
+.admin table.dataTable tbody td {
+    border-top: 1px solid var(--gg-line);
+    padding: 0.8rem 0.75rem;
+    color: var(--gg-ink);
+    box-shadow: none !important;
+}
+.admin table.dataTable tbody td span { white-space: nowrap; }
+.admin table.dataTable tbody tr { background: #fff; }
+.admin table.dataTable tbody tr:hover > td { background: var(--gg-marble); }
+.admin table.dataTable .text-right { text-align: right; font-variant-numeric: tabular-nums; }
+.admin .dataTables_wrapper .dataTables_info,
+.admin .dataTables_wrapper .dataTables_paginate { padding-top: 1rem; color: var(--gg-slate) !important; }
+.admin .dataTables_wrapper .dataTables_paginate .paginate_button {
+    border: 1px solid transparent !important;
+    border-radius: 0.5rem;
+    background: none !important;
+    padding: 0.4rem 0.75rem;
+    color: var(--gg-slate) !important;
+}
+.admin .dataTables_wrapper .dataTables_paginate .paginate_button:hover { background: var(--gg-ice) !important; color: var(--gg-navy) !important; }
+.admin .dataTables_wrapper .dataTables_paginate .paginate_button.current { background: var(--gg-navy) !important; color: #fff !important; }
+.admin .dataTables_wrapper .dataTables_paginate .paginate_button.disabled { opacity: 0.45; }

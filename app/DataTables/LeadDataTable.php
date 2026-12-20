@@ -23,7 +23,7 @@ class LeadDataTable extends BaseDataTable
             ['title' => 'Score', 'name' => 'leads.score', 'value' => 'score', 'type' => 'number'],
             ['title' => 'Status', 'name' => 'leads.status', 'value' => 'status', 'type' => 'map',
                 'map' => ['new' => 'New', 'contacted' => 'Contacted', 'consultation' => 'Consultation', 'documents' => 'Documents', 'submitted' => 'Submitted', 'decision' => 'Decision', 'closed' => 'Closed'],
-                'class' => ['new' => 'bg-sky-100 text-sky-700', 'closed' => 'bg-slate-200 text-slate-600', 'decision' => 'bg-emerald-100 text-emerald-700'],
+                'class' => ['new' => 'bg-blue-100 text-blue-800', 'contacted' => 'bg-indigo-50 text-indigo-700', 'consultation' => 'bg-violet-50 text-violet-700', 'documents' => 'bg-amber-50 text-amber-800', 'submitted' => 'bg-teal-50 text-teal-700', 'closed' => 'bg-slate-200 text-slate-600', 'decision' => 'bg-emerald-100 text-emerald-700'],
             ],
             ['title' => 'Source', 'name' => 'leads.source', 'value' => 'source', 'type' => 'text'],
             ['title' => 'Assignee', 'name' => 'users.name', 'value' => 'assignee_name', 'type' => 'text'],

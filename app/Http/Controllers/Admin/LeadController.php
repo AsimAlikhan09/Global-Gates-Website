@@ -38,7 +38,7 @@ class LeadController extends Controller
         return view('admin.leads.show', [
             'lead' => $this->leads->detail($lead),
             'statuses' => LeadStatus::cases(),
-        ]);
+        ] + $this->leads->filterOptions());
     }
 
     public function update(UpdateLeadRequest $request, Lead $lead): RedirectResponse

@@ -3,11 +3,11 @@
 @section('title', 'New story')
 
 @section('content')
-    <form method="POST" action="{{ route('admin.stories.store') }}" class="max-w-2xl rounded-xl border border-slate-200 bg-white p-5">
+    <form method="POST" action="{{ route('admin.stories.store') }}" class="max-w-2xl panel p-5">
         @include('admin.stories._form', ['story' => null])
         <div class="mt-5 flex gap-3">
-            <button class="rounded-lg bg-royal px-4 py-2 text-sm font-semibold text-white">Save</button>
-            <a href="{{ route('admin.stories.index') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600">Cancel</a>
+            <button class="abtn abtn-primary">Save</button>
+            <a href="{{ route('admin.stories.index') }}" class="abtn abtn-quiet">Cancel</a>
         </div>
     </form>
 @endsection

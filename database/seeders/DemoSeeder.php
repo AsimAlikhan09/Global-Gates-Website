@@ -60,14 +60,14 @@ class DemoSeeder extends Seeder
         $usa = Program::query()->where('slug', 'eb2-niw')->value('id');
 
         $rows = [
-            ['Ali Raza', '+92 300 1111111', 'ali.raza@example.com', $aewv, 90, LeadBand::Strong, LeadStatus::New, 'eligibility'],
-            ['Maria Sheikh', '+92 300 2222222', 'maria.sheikh@example.com', $csep, 70, LeadBand::Strong, LeadStatus::Contacted, 'eligibility'],
-            ['Imran Iqbal', '+92 300 3333333', 'imran.iqbal@example.com', $aewv, 50, LeadBand::Possible, LeadStatus::Consultation, 'booking'],
-            ['Nadia Aslam', '+92 300 4444444', 'nadia.aslam@example.com', $usa, 50, LeadBand::Possible, LeadStatus::Documents, 'contact'],
-            ['Kamran Yousaf', '+92 300 5555555', 'kamran.yousaf@example.com', $csep, 30, LeadBand::NotYet, LeadStatus::New, 'eligibility'],
-            ['Sana Tariq', '+92 300 6666666', 'sana.tariq@example.com', $aewv, 80, LeadBand::Strong, LeadStatus::Submitted, 'eligibility'],
-            ['Bilal Nawaz', '+92 300 7777777', 'bilal.nawaz@example.com', $usa, 60, LeadBand::Possible, LeadStatus::Decision, 'contact'],
-            ['Hina Riaz', '+92 300 8888888', 'hina.riaz@example.com', null, 20, LeadBand::NotYet, LeadStatus::Closed, 'eligibility'],
+            ['Ali Raza', '+92 300 1111111', 'ali.raza@example.com', $aewv, 90, LeadBand::Strong, LeadStatus::New, 'eligibility', 0],
+            ['Maria Sheikh', '+92 300 2222222', 'maria.sheikh@example.com', $csep, 70, LeadBand::Strong, LeadStatus::Contacted, 'eligibility', 1],
+            ['Imran Iqbal', '+92 300 3333333', 'imran.iqbal@example.com', $aewv, 50, LeadBand::Possible, LeadStatus::Consultation, 'booking', 3],
+            ['Nadia Aslam', '+92 300 4444444', 'nadia.aslam@example.com', $usa, 50, LeadBand::Possible, LeadStatus::Documents, 'contact', 6],
+            ['Kamran Yousaf', '+92 300 5555555', 'kamran.yousaf@example.com', $csep, 30, LeadBand::NotYet, LeadStatus::New, 'eligibility', 1],
+            ['Sana Tariq', '+92 300 6666666', 'sana.tariq@example.com', $aewv, 80, LeadBand::Strong, LeadStatus::Submitted, 'eligibility', 9],
+            ['Bilal Nawaz', '+92 300 7777777', 'bilal.nawaz@example.com', $usa, 60, LeadBand::Possible, LeadStatus::Decision, 'contact', 12],
+            ['Hina Riaz', '+92 300 8888888', 'hina.riaz@example.com', null, 20, LeadBand::NotYet, LeadStatus::Closed, 'eligibility', 12],
         ];
 
         foreach ($rows as $row) {
@@ -85,6 +85,8 @@ class DemoSeeder extends Seeder
                 'answers' => ['demo' => true, 'note' => 'Seeded demo lead'],
                 'utm_source' => 'demo',
             ]);
+
+            $lead->forceFill(['created_at' => now()->subDays($row[8])])->save();
 
             $lead->notes()->create([
                 'user_id' => $ownerId,

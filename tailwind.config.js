@@ -50,36 +50,6 @@ module.exports = {
                 e3: '0 2px 4px rgba(11,31,75,0.08), 0 18px 40px -18px rgba(11,31,75,0.26)',
                 stamp: 'inset 0 0 0 3px rgba(201,162,39,0.35), inset 0 0 0 1px rgba(201,162,39,0.7)',
             },
-            keyframes: {
-                'route-draw': {
-                    from: { strokeDashoffset: '1' },
-                    to: { strokeDashoffset: '0' },
-                },
-                'stamp-in': {
-                    '0%': { opacity: '0', transform: 'scale(1.6) rotate(-8deg)' },
-                    '60%': { opacity: '1', transform: 'scale(0.94) rotate(-3deg)' },
-                    '100%': { opacity: '1', transform: 'scale(1) rotate(-3deg)' },
-                },
-                'flap-in': {
-                    '0%': { opacity: '0', transform: 'translateY(6px) rotateX(-70deg)' },
-                    '100%': { opacity: '1', transform: 'translateY(0) rotateX(0)' },
-                },
-                'pin-pulse': {
-                    '0%, 100%': { opacity: '0.35', transform: 'scale(1)' },
-                    '50%': { opacity: '0.1', transform: 'scale(2.1)' },
-                },
-                'fade-up': {
-                    from: { opacity: '0', transform: 'translateY(16px)' },
-                    to: { opacity: '1', transform: 'none' },
-                },
-            },
-            animation: {
-                'route-draw': 'route-draw 1.6s cubic-bezier(.22,.61,.36,1) forwards',
-                'stamp-in': 'stamp-in .5s cubic-bezier(.22,.61,.36,1) forwards',
-                'flap-in': 'flap-in .42s cubic-bezier(.22,.61,.36,1) both',
-                'pin-pulse': 'pin-pulse 2.4s ease-in-out infinite',
-                'fade-up': 'fade-up .5s cubic-bezier(.22,.61,.36,1) both',
-            },
         },
     },
     plugins: [],
