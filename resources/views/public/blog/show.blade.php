@@ -35,70 +35,24 @@
 @endpush
 
 @section('content')
-    {{-- ========================== HEADER BAND ========================== --}}
-    <section class="gg-cover text-white">
-        <div class="gg-container-narrow py-12 sm:py-16">
-            <p class="eyebrow-light">{{ __('ui.nav_blog') }}</p>
-            <h1 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{{ $post->title }}</h1>
+    <x-site.page-hero :title="$post->title" :scene="$post->scene()" :crumbs="[__('ui.nav_blog') => route('blog.index')]">
+        <p class="mt-5 text-slate-200">{{ $post->published_at?->translatedFormat('j F Y') }}@if (! empty($post->meta['author'])) · {{ $post->meta['author'] }}@endif</p>
+    </x-site.page-hero>
 
-            <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-300">
-                <span class="inline-flex items-center gap-1.5">
-                    <x-icon name="calendar" class="h-4 w-4 text-gold" />{{ $post->published_at?->format('F d, Y') }}
-                </span>
-                @if (! empty($post->meta['author']))
-                    <span class="inline-flex items-center gap-1.5">
-                        <x-icon name="users" class="h-4 w-4 text-gold" />{{ $post->meta['author'] }}
-                    </span>
-                @endif
+    <article class="gg-container-narrow py-12 sm:py-16" dir="auto">
+        @if ($post->excerpt)<p class="mb-6 font-display text-xl font-semibold leading-relaxed text-navy">{{ $post->excerpt }}</p>@endif
+        <div class="prose-gg text-[17px] leading-8">{!! $post->body !!}</div>
+        <a href="{{ route('blog.index') }}" class="link mt-6"><x-icon name="arrow-left" class="h-4 w-4 rtl-flip" />{{ __('site.guides_all') }}</a>
+    </article>
+
+    @if ($more->isNotEmpty())
+        <section class="gg-container pb-16 sm:pb-20">
+            <h2 class="text-3xl font-extrabold tracking-tight text-navy">{{ __('site.blog_more') }}</h2>
+            <div class="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($more as $next)<x-site.post-card :post="$next" :index="$loop->index" />@endforeach
             </div>
-        </div>
-    </section>
+        </section>
+    @endif
 
-    <section class="gg-container-narrow py-10 sm:py-14">
-        <x-ui.breadcrumb
-            class="[&_a]:text-royal [&_a:hover]:text-navy"
-            :items="[
-                ['label' => __('ui.nav_home'), 'url' => route('home')],
-                ['label' => __('ui.nav_blog'), 'url' => route('blog.index')],
-                ['label' => $post->title],
-            ]" />
-
-        <article class="card mt-6 p-6 sm:p-9">
-            <div class="prose-gg">
-                {!! $post->body !!}
-            </div>
-        </article>
-
-        <div class="mt-6">
-            <a href="{{ route('blog.index') }}"
-               class="inline-flex items-center gap-2 text-sm font-semibold text-royal transition hover:text-navy">
-                <x-icon name="arrow-left" class="h-4 w-4 rtl-flip" />{{ __('ui.nav_blog') }}
-            </a>
-        </div>
-
-        {{-- ========================= CTA BLOCK ========================= --}}
-        <div class="mt-10">
-            <x-ui.ticket-card flush class="reveal">
-                <div class="grid gap-6 p-7 sm:p-9 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-                    <div>
-                        <h2 class="text-2xl font-extrabold text-navy">Questions about your own case?</h2>
-                        <p class="mt-3 max-w-xl text-sm leading-relaxed text-muted">
-                            Check your eligibility free, or ask us directly. We answer honestly — even when the answer is to wait.
-                        </p>
-                    </div>
-                    <div class="flex flex-col gap-3 sm:flex-row lg:justify-end">
-                        <a href="{{ route('home') }}#countries" class="btn-primary">
-                            <x-icon name="stamp" class="h-4 w-4" />{{ __('ui.cta_check') }}
-                        </a>
-                        <a href="https://wa.me/{{ $site['whatsapp'] }}" target="_blank" rel="noopener"
-                           data-gg-whatsapp="blog" class="btn-whatsapp">
-                            <x-icon name="whatsapp" class="h-5 w-5" />{{ __('ui.cta_whatsapp') }}
-                        </a>
-                    </div>
-                </div>
-                <div class="perforation"></div>
-                <p class="px-7 py-4 text-xs leading-relaxed text-muted sm:px-9">{{ __('ui.footer_disclaimer') }}</p>
-            </x-ui.ticket-card>
-        </div>
-    </section>
+    <x-site.call scene="nz" location="blog" />
 @endsection

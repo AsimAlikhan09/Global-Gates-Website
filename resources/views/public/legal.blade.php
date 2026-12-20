@@ -16,24 +16,10 @@
 @section('title', $title)
 
 @section('content')
-    {{-- ========================== HEADER BAND ========================== --}}
-    <section class="gg-cover text-white">
-        <div class="gg-container-narrow py-12 sm:py-16">
-            <p class="eyebrow-light">Legal</p>
-            <h1 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{{ $title }}</h1>
-            <p class="mt-4 text-body-lg text-slate-200">{{ $intro }}</p>
-        </div>
-    </section>
+    <x-site.page-hero :title="$title" :lead="$intro" scene="default" />
 
-    <section class="gg-container-narrow py-10 sm:py-14">
-        <x-ui.breadcrumb
-            class="[&_a]:text-royal [&_a:hover]:text-navy"
-            :items="[
-                ['label' => __('ui.nav_home'), 'url' => route('home')],
-                ['label' => $title],
-            ]" />
-
-        <article class="card mt-6 p-6 sm:p-9">
+    <section class="gg-container-narrow py-12 sm:py-16">
+        <article>
             <div class="prose-gg">
                 @if ($section === 'disclaimer')
                     <p>Global Gates is a consultancy and is not a government body. Visa decisions are made solely by the relevant immigration authorities and no outcome is guaranteed.</p>
@@ -45,7 +31,7 @@
                     <p>We collect the details you submit so that we can respond to your enquiry and provide our services.</p>
                     <p>We do not sell your personal information. You may request access to or deletion of your data at any time.</p>
                 @endif
-                <p class="text-xs text-slate-400">Placeholder legal text. Please review with a qualified professional before launch.</p>
+                <p class="text-xs text-muted">Placeholder legal text. Please review with a qualified professional before launch.</p>
             </div>
         </article>
     </section>

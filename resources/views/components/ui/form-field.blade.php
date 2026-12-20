@@ -16,7 +16,7 @@
 <div>
     @if ($label)
         <label class="field-label" for="{{ $id }}">
-            {{ $label }}@if ($required)<span class="text-rose-500"> *</span>@endif
+            {{ $label }}@if ($required)<span class="text-rose-600"> *</span>@endif
         </label>
     @endif
     <input

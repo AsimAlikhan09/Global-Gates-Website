@@ -86,7 +86,7 @@ return [
 
     // Eligibility
     'eligibility_title' => 'Eligibility check',
-    'eligibility_lead' => 'One question at a time. About 3 minutes. You will see your result before we ask for anything else.',
+    'eligibility_lead' => 'One question at a time, about 3 minutes. Your result appears as soon as you finish.',
     'eligibility_stage_checkin' => 'Check-in',
     'eligibility_stage_boarding' => 'Boarding',
     'eligibility_stage_inflight' => 'In flight',
@@ -106,7 +106,7 @@ return [
     'result_title' => 'Your honest result',
     'result_score' => 'Eligibility score',
     'result_strong_text' => 'You meet the key requirements for this programme. The next step is to confirm your documents and lock in a consultation.',
-    'result_possible_text' => 'You are close. Improving your English test score or work experience can move you to Strong.',
+    'result_possible_text' => 'You are close. Improving the points marked below can move you to Strong.',
     'result_not_yet_text' => 'You are not yet eligible. We will show you exactly what to fix before you apply — and we will not take your money until it makes sense.',
     'result_next_title' => 'Your next three options',
     'result_whatsapp' => 'Send my result on WhatsApp',

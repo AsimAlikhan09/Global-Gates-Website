@@ -43,6 +43,7 @@ class ContentService
                 'stories.consent_at',
                 'programs.name as program_name',
                 'countries.name as country_name',
+                'countries.flag as country_flag',
             ])
             ->paginate($perPage);
     }
@@ -55,8 +56,21 @@ class ContentService
         return Post::query()
             ->published()
             ->orderByDesc('published_at')
-            ->select(['id', 'title', 'slug', 'excerpt', 'published_at'])
+            ->select(['id', 'title', 'slug', 'excerpt', 'published_at', 'meta'])
             ->paginate($perPage);
+    }
+
+    /**
+     * The next few articles to read after the given one.
+     */
+    public function morePosts(Post $post, int $limit = 3): Collection
+    {
+        return Post::query()
+            ->published()
+            ->whereKeyNot($post->id)
+            ->orderByDesc('published_at')
+            ->limit($limit)
+            ->get(['id', 'title', 'slug', 'excerpt', 'published_at', 'meta']);
     }
 
     /**
@@ -81,6 +95,19 @@ class ContentService
             })
             ->ordered()
             ->select(['id', 'program_id', 'question', 'answer', 'sort_order'])
+            ->get();
+    }
+
+    /**
+     * A few general FAQs (not tied to one program) for the home page.
+     */
+    public function generalFaqs(int $limit = 4): Collection
+    {
+        return Faq::query()
+            ->whereNull('faqs.program_id')
+            ->ordered()
+            ->select(['id', 'program_id', 'question', 'answer', 'sort_order'])
+            ->limit($limit)
             ->get();
     }
 

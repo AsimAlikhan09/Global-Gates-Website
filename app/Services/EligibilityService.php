@@ -28,6 +28,17 @@ class EligibilityService
     }
 
     /**
+     * The form version a lead answered, used to explain the result field by field.
+     */
+    public function formAnswered(Program $program, Lead $lead): ?EligibilityForm
+    {
+        return $program->eligibilityForms()
+            ->where('version', $lead->form_version)
+            ->with('fields')
+            ->first();
+    }
+
+    /**
      * Score the submitted answers and persist the resulting lead.
      *
      * Scoring is resolved in a single SQL aggregation: a field contributes its

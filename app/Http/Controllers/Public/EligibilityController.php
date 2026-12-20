@@ -18,7 +18,7 @@ class EligibilityController extends Controller
     public function create(Program $program): View
     {
         return view('public.eligibility.create', [
-            'program' => $program->load('country:id,name,slug'),
+            'program' => $program->load('country:id,name,slug,flag'),
             'form' => $this->eligibility->formFor($program),
         ]);
     }
@@ -37,6 +37,7 @@ class EligibilityController extends Controller
         return view('public.eligibility.result', [
             'program' => $program,
             'lead' => $lead,
+            'form' => $this->eligibility->formAnswered($program, $lead),
         ]);
     }
 }

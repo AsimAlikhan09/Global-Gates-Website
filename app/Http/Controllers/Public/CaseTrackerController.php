@@ -31,7 +31,7 @@ class CaseTrackerController extends Controller
 
         return back()
             ->with('otp_sent', true)
-            ->with('status', 'If those details match a case, a 6-digit code is on its way. It expires in 5 minutes.');
+            ->with('status', __('site.tracker_status_sent'));
     }
 
     public function verify(VerifyCaseOtpRequest $request): RedirectResponse
@@ -41,7 +41,7 @@ class CaseTrackerController extends Controller
         if ($caseFile === null) {
             return back()
                 ->with('otp_sent', true)
-                ->withErrors(['code' => 'That code is invalid or has expired. Please request a new one.']);
+                ->withErrors(['code' => __('site.tracker_code_invalid')]);
         }
 
         $request->session()->forget('tracker.pending');
@@ -58,8 +58,11 @@ class CaseTrackerController extends Controller
             return redirect()->route('tracker.index');
         }
 
+        $caseFile = $this->tracker->timeline(CaseFile::query()->findOrFail($caseId));
+
         return view('public.tracker.show', [
-            'caseFile' => $this->tracker->timeline(CaseFile::query()->findOrFail($caseId)),
+            'caseFile' => $caseFile,
+            'stages' => $this->tracker->stages($caseFile),
         ]);
     }
 
@@ -67,6 +70,6 @@ class CaseTrackerController extends Controller
     {
         $request->session()->forget(['tracker.case_id', 'tracker.pending']);
 
-        return redirect()->route('tracker.index')->with('status', 'You have signed out of the case tracker.');
+        return redirect()->route('tracker.index')->with('status', __('site.tracker_signed_out'));
     }
 }

@@ -6,7 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — Global Gates Admin</title>
     <link rel="stylesheet" href="{{ asset('vendor/jquery.dataTables.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('build/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('build/app.css') }}?v={{ filemtime(public_path('build/app.css')) }}">
+    {{-- Applied before first paint so a collapsed sidebar never flashes open. --}}
+    <script>try { if (localStorage.getItem('gg_admin_rail') === '1') document.documentElement.classList.add('rail'); } catch (e) {}</script>
     <script src="{{ asset('vendor/jquery.min.js') }}"></script>
     <script src="{{ asset('vendor/jquery.dataTables.min.js') }}"></script>
 </head>
@@ -51,41 +53,45 @@
 <div x-show="nav" x-cloak x-transition.opacity @click="nav = false" class="fixed inset-0 z-40 bg-navy/50 lg:hidden"></div>
 
 <aside :class="{ 'invisible': ! nav, '-translate-x-full': ! nav }"
-       class="invisible fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-line bg-white transition-transform duration-200 lg:visible lg:translate-x-0">
-    <a href="{{ route('admin.dashboard') }}" class="flex h-16 shrink-0 items-center gap-3 px-5">
+       @mouseover="showTip($event)" @focusin="showTip($event)" @mouseleave="tip = ''" @focusout="tip = ''"
+       class="side invisible fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-line bg-white lg:visible lg:translate-x-0">
+    <a href="{{ route('admin.dashboard') }}" data-tip="Dashboard" class="flex h-16 shrink-0 items-center gap-3 px-4">
         <span class="admin-crest">GG</span>
-        <span class="font-display text-[15px] font-extrabold leading-tight text-navy">Global Gates<span class="block font-body text-xs font-medium text-muted">Consultant office</span></span>
+        <span class="side-text font-display text-[15px] font-extrabold leading-tight text-navy">Global Gates<span class="block font-body text-xs font-medium text-muted">Consultant office</span></span>
     </a>
-    <nav aria-label="Admin" class="flex-1 overflow-y-auto px-3 pb-6">
+    <nav aria-label="Admin" @scroll="tip = ''" class="side-nav flex-1 overflow-y-auto overflow-x-hidden px-3 pb-6">
         @foreach ($groups as $group => $links)
-            <p class="px-3 pb-1.5 pt-5 text-xs font-medium text-slate-500">{{ $group }}</p>
+            <p class="side-group"><span class="side-text">{{ $group }}</span></p>
             @foreach ($links as [$routeName, $label, $icon])
-                <a href="{{ route($routeName) }}" @if (request()->routeIs($routeName, Str::replaceLast('.index', '.*', $routeName))) aria-current="page" @endif class="nav-link">
+                <a href="{{ route($routeName) }}" @if (request()->routeIs($routeName, Str::replaceLast('.index', '.*', $routeName))) aria-current="page" @endif data-tip="{{ $label }}" class="nav-link">
                     <x-icon :name="$icon" class="h-[18px] w-[18px] shrink-0" />
-                    <span class="flex-1">{{ $label }}</span>
+                    <span class="side-text flex-1">{{ $label }}</span>
                     @if ($routeName === 'admin.chat.index' && $unreadChats > 0)
-                        <span class="rounded-full bg-royal px-2 py-0.5 text-xs font-bold text-white">{{ $unreadChats }}<span class="sr-only"> unread</span></span>
+                        <span class="side-badge">{{ $unreadChats }}<span class="sr-only"> unread</span></span>
                     @endif
                 </a>
             @endforeach
         @endforeach
     </nav>
-    <div class="flex items-center gap-3 border-t border-line px-5 py-4">
+    <div class="side-user">
         <span class="avatar">{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}</span>
-        <div class="min-w-0 flex-1">
+        <div class="side-text min-w-0 flex-1">
             <p class="truncate text-sm font-semibold text-navy">{{ auth()->user()->name }}</p>
             <p class="text-xs capitalize text-muted">{{ auth()->user()->role }}</p>
         </div>
         <form method="POST" action="{{ route('admin.logout') }}">
             @csrf
-            <button class="grid h-10 w-10 place-items-center rounded-lg text-muted transition hover:bg-slate-100 hover:text-navy" aria-label="Log out" title="Log out"><x-icon name="logout" class="h-[18px] w-[18px]" /></button>
+            <button class="grid h-10 w-10 place-items-center rounded-lg text-muted transition hover:bg-slate-100 hover:text-navy" aria-label="Log out" data-tip="Log out"><x-icon name="logout" class="h-[18px] w-[18px]" /></button>
         </form>
     </div>
 </aside>
+<div x-show="tip" x-cloak class="side-tip" :style="'top:' + tipTop + 'px'" x-text="tip" aria-hidden="true"></div>
 
-<div class="min-h-full lg:pl-64">
+<div class="side-offset min-h-full">
     <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-white px-4 sm:px-6">
         <button @click="nav = true" class="grid h-10 w-10 place-items-center rounded-lg border border-line text-navy lg:hidden" aria-label="Open menu"><x-icon name="menu" /></button>
+        <button @click="toggleRail()" :aria-expanded="(! rail).toString()" :aria-label="rail ? 'Expand sidebar' : 'Collapse sidebar'" :title="rail ? 'Expand sidebar' : 'Collapse sidebar'"
+                class="hidden h-10 w-10 place-items-center rounded-lg text-muted transition hover:bg-slate-100 hover:text-navy lg:grid"><x-icon name="sidebar" class="h-5 w-5" /></button>
         <h1 class="min-w-0 flex-1 truncate font-display text-lg font-bold text-navy">@yield('title', 'Dashboard')</h1>
         <button @click="openFinder()" class="flex h-10 items-center gap-2 rounded-lg border border-line bg-marble px-3 text-sm text-muted transition hover:border-royal sm:w-64" aria-label="Find a lead or page">
             <x-icon name="search" class="h-4 w-4" />
@@ -95,7 +101,7 @@
         <a href="{{ route('home') }}" target="_blank" rel="noopener" class="grid h-10 w-10 place-items-center rounded-lg text-muted transition hover:bg-slate-100 hover:text-navy" aria-label="View website" title="View website"><x-icon name="external" class="h-[18px] w-[18px]" /></a>
     </header>
 
-    <main id="main" class="mx-auto max-w-[1400px] p-4 sm:p-6">
+    <main id="main" class="page-in mx-auto max-w-[1400px] p-4 sm:p-6">
         @if (session('status'))
             <div role="status" class="mb-5 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"><x-icon name="check" class="h-4 w-4" />{{ session('status') }}</div>
         @endif
@@ -121,13 +127,28 @@
 <script>
     function adminShell() {
         return {
-            nav: false, finder: false, term: '', pick: 0,
+            nav: false, finder: false, term: '', pick: 0, tip: '', tipTop: 0,
+            rail: document.documentElement.classList.contains('rail'),
             jumps: @json($jumps),
             leads: @json(route('admin.leads.index')),
             get results() {
                 var term = this.term.trim();
                 var found = this.jumps.filter(function (j) { return j.label.toLowerCase().includes(term.toLowerCase()); });
                 return term ? found.concat([{ label: 'Search leads for “' + term + '”', url: this.leads + '?q=' + encodeURIComponent(term) }]) : found;
+            },
+            toggleRail() {
+                this.rail = ! this.rail;
+                this.tip = '';
+                document.documentElement.classList.toggle('rail', this.rail);
+                try { localStorage.setItem('gg_admin_rail', this.rail ? '1' : '0'); } catch (e) {}
+            },
+            // Names the icon under the pointer while the sidebar shows icons only.
+            showTip(e) {
+                var el = this.rail && window.innerWidth >= 1024 ? e.target.closest('[data-tip]') : null;
+                if (! el) { this.tip = ''; return; }
+                var box = el.getBoundingClientRect();
+                this.tip = el.dataset.tip;
+                this.tipTop = box.top + box.height / 2;
             },
             openFinder() { this.finder = true; this.term = ''; this.pick = 0; this.$nextTick(() => this.$refs.finder.focus()); },
             go() { if (this.results[this.pick]) window.location = this.results[this.pick].url; },
@@ -147,7 +168,7 @@
         index: @json(route('admin.chat.index')),
     };
 </script>
-<script src="{{ asset('build/admin-chat.js') }}" defer></script>
+<script src="{{ asset('build/admin-chat.js') }}?v={{ filemtime(public_path('build/admin-chat.js')) }}" defer></script>
 <script>
     function initAdminTable(o) {
         var headers = o.headers;

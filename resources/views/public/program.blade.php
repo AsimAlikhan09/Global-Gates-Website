@@ -32,50 +32,70 @@
 @endpush
 
 @section('content')
-    <section class="bg-gradient-to-br from-navy to-royal text-white">
-        <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-            <a href="{{ route('countries.show', $program->country->slug) }}" class="text-xs font-semibold uppercase tracking-wider text-sky">
-                {{ $program->country->name }}
-            </a>
-            <h1 class="mt-3 font-display text-4xl font-extrabold">{{ $program->name }}</h1>
-            <p class="mt-4 max-w-2xl text-slate-200">{{ $program->summary }}</p>
-            <a href="{{ route('eligibility.create', $program->slug) }}"
-               class="mt-8 inline-block rounded-full bg-white px-6 py-3 text-sm font-semibold text-navy shadow transition hover:bg-slate-100">
-                Check My Eligibility, Free
-            </a>
-        </div>
-    </section>
+    @php $place = trans('site.places')[$program->country->flag] ?? $program->country->name; @endphp
 
-    <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-            <h2 class="font-display text-xl font-bold text-navy">Eligibility check</h2>
-            <p class="mt-2 text-sm text-muted">
-                Six quick questions. You will get an instant result: Strong, Possible, or Not Yet — with the next steps.
-                No charge and no obligation.
-            </p>
-            <a href="{{ route('eligibility.create', $program->slug) }}"
-               class="mt-6 inline-block rounded-full bg-royal px-6 py-3 text-sm font-semibold text-white shadow transition hover:bg-navy">
-                Start the 3-minute check
-            </a>
+    <x-site.page-hero :title="$program->name" :lead="$program->summary" :scene="$program->country->flag"
+                      :crumbs="[$place => route('countries.show', $program->country->slug)]">
+        <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a href="{{ route('eligibility.create', $program->slug) }}" class="btn-gold">{{ __('site.start_check') }}</a>
+            <a href="{{ route('booking.create', ['program' => $program->id]) }}" class="btn-ghost-light">{{ __('ui.cta_book') }}</a>
         </div>
-    </section>
+    </x-site.page-hero>
 
-    @if (! empty($program->checklist))
-        <section class="bg-ice">
-            <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-                <h2 class="font-display text-2xl font-extrabold text-navy">Document checklist</h2>
-                <p class="mt-2 max-w-2xl text-sm text-muted">
-                    Generate this list after your eligibility result. Preparing these early greatly reduces delays.
-                </p>
-                <ul class="mt-8 grid gap-3 sm:grid-cols-2">
-                    @foreach ($program->checklist as $item)
-                        <li class="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm text-ink shadow-sm">
-                            <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-royal text-[10px] font-bold text-white">✓</span>
-                            <span>{{ $item }}</span>
-                        </li>
-                    @endforeach
-                </ul>
+    <div class="gg-container grid gap-12 py-14 sm:py-20 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
+        <div class="space-y-16">
+            @if (! empty($program->checklist))
+                {{-- Ticks live in localStorage only; nothing is sent to the server. --}}
+                <section id="checklist" class="scroll-mt-24"
+                         x-data="{
+                             key: 'gg_checklist_{{ $program->id }}', total: {{ count($program->checklist) }}, done: [],
+                             init() { try { this.done = JSON.parse(localStorage.getItem(this.key)) || [] } catch (e) {} this.$watch('done', v => { try { localStorage.setItem(this.key, JSON.stringify(v)) } catch (e) {} }) },
+                         }">
+                    <h2 class="text-3xl font-extrabold tracking-tight text-navy">{{ __('ui.program_checklist') }}</h2>
+                    <p class="mt-3 text-muted">{{ __('site.checklist_hint') }}</p>
+                    <div class="mt-6 flex items-center gap-4" aria-live="polite">
+                        <div class="h-2 flex-1 overflow-hidden rounded-full bg-line"><div class="h-full origin-left rounded-full bg-emerald-600 transition-transform duration-300 rtl:origin-right" style="transform: scaleX(0)" :style="'transform: scaleX(' + done.length / total + ')'"></div></div>
+                        <p class="num text-sm font-semibold text-navy" x-text="{{ Js::from(__('site.ready', ['done' => '#D', 'total' => count($program->checklist)])) }}.replace('#D', done.length)"></p>
+                    </div>
+                    <ul class="mt-4 divide-y divide-line rounded-2xl bg-white shadow-e2">
+                        @foreach ($program->checklist as $item)
+                            <li>
+                                <label class="tick" dir="auto">
+                                    <input type="checkbox" value="{{ $loop->index }}" x-model.number="done" class="sr-only">
+                                    <span class="tick-box"><x-icon name="check" class="h-4 w-4" stroke="3" /></span>
+                                    <span class="tick-text">{{ $item }}</span>
+                                </label>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <div class="mt-2 flex flex-wrap gap-x-6 print:hidden">
+                        <button type="button" onclick="window.print()" class="link text-sm"><x-icon name="print" class="h-4 w-4" />{{ __('site.checklist_print') }}</button>
+                        <button type="button" x-show="done.length" x-cloak @click="done = []" class="link text-sm">{{ __('site.checklist_reset') }}</button>
+                    </div>
+                </section>
+            @endif
+
+            @if ($program->faqs->isNotEmpty())
+                <section>
+                    <h2 class="mb-6 text-3xl font-extrabold tracking-tight text-navy">{{ __('ui.program_faqs') }}</h2>
+                    <x-site.faqs :faqs="$program->faqs" />
+                </section>
+            @endif
+        </div>
+
+        <aside class="self-start rounded-2xl bg-white shadow-e3 lg:sticky lg:top-28 print:hidden">
+            <div class="p-6">
+                <p class="font-display text-2xl font-extrabold text-navy" dir="ltr">{{ $program->code }}</p>
+                <p class="text-sm text-muted">{{ $place }}</p>
             </div>
-        </section>
-    @endif
+            <div class="border-t-2 border-dashed border-line p-6">
+                <h2 class="font-display text-lg font-bold text-navy">{{ __('ui.program_eligibility_title') }}</h2>
+                <p class="mt-2 text-sm leading-relaxed text-muted">{{ __('ui.program_eligibility_text') }}</p>
+                <a href="{{ route('eligibility.create', $program->slug) }}" class="btn-primary mt-5 w-full">{{ __('site.start_check') }}</a>
+                <a href="https://wa.me/{{ $site['whatsapp'] }}" target="_blank" rel="noopener" data-gg-whatsapp="program" class="btn-outline mt-3 w-full">
+                    <x-icon name="whatsapp" class="h-5 w-5 text-emerald-600" />{{ __('ui.cta_whatsapp') }}
+                </a>
+            </div>
+        </aside>
+    </div>
 @endsection

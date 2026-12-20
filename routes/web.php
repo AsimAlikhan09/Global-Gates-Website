@@ -64,3 +64,6 @@ Route::get('/legal/terms', [LegalController::class, 'terms'])->name('legal.terms
 Route::get('/legal/disclaimer', [LegalController::class, 'disclaimer'])->name('legal.disclaimer');
 
 Route::get('/lang/{locale}', LocaleController::class)->name('lang.switch');
+
+// Unknown addresses go through the web middleware too, so the 404 page keeps the visitor's language.
+Route::fallback(fn () => abort(404));

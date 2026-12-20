@@ -1,124 +1,114 @@
 @extends('layouts.app')
 
-@section('title', __('ui.eligibility_title'))
+@section('title', __('ui.eligibility_title').': '.$program->name)
 
 @section('content')
-    @php $total = $form->fields->count(); @endphp
+    @php
+        $total = $form->fields->count();
+        $place = trans('site.places')[$program->country->flag] ?? $program->country->name;
+        $optionLabels = trans('site.options');
+        $shortLabels = trans('site.fields_short');
+        $questions = trans('site.fields');
+        $marks = trans('site.option_marks');
+    @endphp
 
-    <section class="gg-cover text-white">
-        <div class="gg-container-narrow py-12 sm:py-14">
-            <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold-soft">
-                <x-icon name="passport" class="h-4 w-4" />
-                <span>{{ $program->country->name }} · {{ $program->code }}</span>
-            </p>
-            <h1 class="mt-3 font-display text-3xl font-extrabold sm:text-4xl">{{ $program->name }}</h1>
-            <p class="mt-3 max-w-2xl text-slate-200">{{ __('ui.eligibility_lead') }}</p>
-        </div>
-    </section>
-
-    <section class="gg-container-narrow py-10 sm:py-14">
+    <section class="wizard" x-data="{
+                 step: {{ $errors->any() ? $total : 0 }},
+                 contact: {{ $total }},
+                 answers: {{ Js::from((object) old('answers', [])) }},
+                 labels: {{ Js::from($optionLabels) }},
+                 keys: {{ Js::from($form->fields->pluck('key')) }},
+                 get answered() { return !! this.answers[this.keys[this.step]] },
+                 get progress() { return this.step / (this.contact || 1) },
+                 said(i) { const a = this.answers[this.keys[i]]; return a ? (this.labels[a] ?? a) : (this.step > i ? {{ Js::from(__('ui.not_sure')) }} : '') },
+                 show(step) { this.step = Math.max(0, Math.min(this.contact, step)); this.$nextTick(() => { const h = this.$root.querySelector('[data-step=\'' + this.step + '\'] h2'); h && h.focus({ preventScroll: true }); this.$refs.form.scrollIntoView({ block: 'nearest' }) }) },
+                 next() { this.show(this.step + 1) },
+                 back() { this.show(this.step - 1) },
+                 // A pointer pick moves on by itself; keyboard users confirm with Next or Enter.
+                 picked(event) { const at = this.step; if (event.detail > 0) setTimeout(() => { if (this.step === at) this.next() }, 260) },
+             }">
         <noscript><style>[x-cloak]{display:block !important}</style></noscript>
+        <div class="hero-photos" aria-hidden="true"><x-site.photo :scene="$program->country->flag" class="is-on" /></div>
 
-        <form method="POST" action="{{ route('eligibility.store', $program->slug) }}"
-              x-data="{
-                  step: 0,
-                  contact: {{ $total }},
-                  get progress() { return Math.round((this.step / (this.contact || 1)) * 100) },
-                  get stage() { return Math.min(3, Math.floor((this.step / (this.contact || 1)) * 4)) },
-                  next() { if (this.step < this.contact) { this.step++ } },
-                  back() { if (this.step > 0) { this.step-- } }
-              }"
-              class="ticket overflow-hidden">
-            @csrf
+        <div class="gg-container flex flex-1 flex-col py-6 sm:py-8">
+            <a href="{{ route('programs.show', $program->slug) }}" class="inline-flex min-h-[40px] items-center gap-2 self-start text-sm text-slate-200 hover:text-white">
+                <x-icon name="arrow-left" class="h-4 w-4 rtl-flip" /><h1 dir="auto">{{ $program->name }}</h1>
+            </a>
 
-            {{-- Boarding-pass header: flight stages --}}
-            <div class="bg-navy px-6 py-5 text-white sm:px-8">
-                <div class="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-[0.14em]">
-                    <span :class="stage >= 0 ? 'text-gold' : 'text-white/40'">{{ __('ui.eligibility_stage_checkin') }}</span>
-                    <span :class="stage >= 1 ? 'text-gold' : 'text-white/40'">{{ __('ui.eligibility_stage_boarding') }}</span>
-                    <span :class="stage >= 2 ? 'text-gold' : 'text-white/40'">{{ __('ui.eligibility_stage_inflight') }}</span>
-                    <span :class="stage >= 3 ? 'text-gold' : 'text-white/40'">{{ __('ui.eligibility_stage_arrival') }}</span>
+            {{-- The flight: one stop per question, the plane moves as answers come in --}}
+            <div class="flight mt-5" :style="'--n:{{ $total }};--p:' + progress" style="--p:0; --n:{{ $total }}">
+                <p class="flight-end"><span>{{ __('site.from') }}</span>{{ __('site.places.pk') }}</p>
+                <div class="flight-track">
+                    <span class="flight-done"></span>
+                    @foreach ($form->fields as $index => $field)
+                        <button type="button" class="flight-stop" style="--i:{{ $index }}" @click="show({{ $index }})" :disabled="step < {{ $index }}" :class="{ 'is-past': step > {{ $index }}, 'is-now': step === {{ $index }} }"
+                                aria-label="{{ $shortLabels[$field->key] ?? $field->label }}">
+                            <i></i>
+                            <span class="flight-label">{{ $shortLabels[$field->key] ?? $field->label }}<b x-text="said({{ $index }})"></b></span>
+                        </button>
+                    @endforeach
+                    <span class="flight-plane"><x-icon name="plane" class="h-6 w-6 rtl-flip" /></span>
                 </div>
-                <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-                    <div class="h-full rounded-full transition-[width] duration-500 ease-out"
-                         :style="'width:' + progress + '%'" style="background-image: var(--gg-brass)"></div>
-                </div>
-                <p class="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-sky-soft" aria-live="polite"
-                   x-text="'{{ __('ui.eligibility_step_of', ['current' => '__C__', 'total' => '__T__']) }}'.replace('__C__', step + 1).replace('__T__', contact)"></p>
+                <p class="flight-end text-end"><span>{{ __('site.to') }}</span>{{ $place }}</p>
             </div>
 
-            @if ($errors->any())
-                <div class="px-6 pt-6 sm:px-8">
-                    <x-ui.alert variant="error" icon="warning">{{ $errors->first() }}</x-ui.alert>
+            <form method="POST" action="{{ route('eligibility.store', $program->slug) }}" x-ref="form"
+                  @keydown.enter="if (step < contact && $event.target.tagName !== 'BUTTON') { $event.preventDefault(); next() }"
+                  class="my-auto w-full scroll-mt-24 pt-10 sm:pt-14">
+                @csrf
+                <p class="text-center text-gold-soft" aria-live="polite"
+                   x-text="step < contact ? {{ Js::from(__('ui.eligibility_step_of', ['current' => '#C', 'total' => $total])) }}.replace('#C', step + 1) : {{ Js::from(__('site.last_step')) }}">{{ __('ui.eligibility_step_of', ['current' => 1, 'total' => $total]) }}</p>
+
+                @foreach ($form->fields as $index => $field)
+                    <fieldset x-show="step === {{ $index }}" data-step="{{ $index }}" @if ($index > 0 || $errors->any()) x-cloak @endif class="step-in">
+                        <legend class="sr-only">{{ $questions[$field->key] ?? $field->label }}</legend>
+                        <h2 tabindex="-1" class="mx-auto mt-2 max-w-3xl text-center text-3xl font-extrabold leading-tight tracking-tight !outline-none sm:text-5xl">{{ $questions[$field->key] ?? $field->label }}</h2>
+                        @if ($field->options)
+                            <div class="option-gates">
+                                @foreach ($field->options as $option)
+                                    @php [$mark, $caption] = $marks[$option] ?? ['@question', $optionLabels[$option] ?? Str::headline($option)]; @endphp
+                                    <label class="option-gate" style="--i:{{ $loop->index }}">
+                                        <input type="radio" name="answers[{{ $field->key }}]" value="{{ $option }}" x-model="answers['{{ $field->key }}']" @click="picked($event)" aria-label="{{ $optionLabels[$option] ?? Str::headline($option) }}">
+                                        <span class="option-mark" aria-hidden="true">@if (Str::startsWith($mark, '@'))<x-icon :name="Str::after($mark, '@')" class="h-9 w-9 sm:h-12 sm:w-12" />@else<span dir="ltr">{{ $mark }}</span>@endif</span>
+                                        <span class="option-caption" aria-hidden="true">{{ $caption }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        @else
+                            <input type="text" name="answers[{{ $field->key }}]" x-model="answers['{{ $field->key }}']" aria-label="{{ $field->label }}" class="field-input mx-auto mt-8 max-w-xl text-ink">
+                        @endif
+                    </fieldset>
+                @endforeach
+
+                <div x-show="step === contact" data-step="{{ $total }}" @unless ($errors->any()) x-cloak @endunless class="step-in mx-auto mt-4 max-w-2xl rounded-2xl bg-white px-5 py-7 text-ink shadow-e3 sm:px-8">
+                    <h2 tabindex="-1" class="text-2xl font-extrabold tracking-tight text-navy !outline-none sm:text-3xl">{{ __('ui.eligibility_contact_title') }}</h2>
+                        <p class="mt-2 text-muted">{{ __('ui.eligibility_contact_lead') }}</p>
+                        <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                            <x-ui.form-field name="name" :label="__('site.full_name')" x-bind:required="step === contact" autocomplete="name" maxlength="120" />
+                            <x-ui.form-field name="phone" :label="__('site.phone_whatsapp')" type="tel" dir="ltr" x-bind:required="step === contact" autocomplete="tel" maxlength="32" />
+                        </div>
+                        <div class="mt-5"><x-ui.form-field name="email" :label="__('site.email_optional')" type="email" dir="ltr" autocomplete="email" /></div>
+                        <div class="mt-5"><x-ui.checkbox-field name="consent" :label="__('ui.eligibility_consent')" x-bind:required="step === contact" /></div>
+                    </div>
+
+                    
+                @foreach (['utm_source', 'utm_medium', 'utm_campaign'] as $utm)
+                    <input type="hidden" name="{{ $utm }}" value="{{ request($utm) }}">
+                @endforeach
+
+                <div class="mt-8 flex items-center justify-center gap-3">
+                    <button type="button" @click="back()" x-show="step > 0" x-cloak class="btn-ghost-light">
+                        <x-icon name="arrow-left" class="h-4 w-4 rtl-flip" />{{ __('ui.eligibility_back') }}
+                    </button>
+                    <button type="button" @click="next()" x-show="step < contact" :class="answered ? 'btn-gold' : 'btn-ghost-light'">
+                        <span x-text="answered ? {{ Js::from(__('ui.eligibility_next')) }} : {{ Js::from(__('ui.not_sure')) }}">{{ __('ui.eligibility_next') }}</span>
+                        <x-icon name="arrow-right" class="h-4 w-4 rtl-flip" />
+                    </button>
+                    <button type="submit" x-show="step === contact" x-cloak class="btn-gold">{{ __('ui.eligibility_submit') }}</button>
                 </div>
-            @endif
-
-            {{-- One question per screen --}}
-            @foreach ($form->fields as $index => $field)
-                <div x-show="step === {{ $index }}" x-cloak class="px-6 py-8 sm:px-8">
-                    <h2 class="font-display text-xl font-bold text-navy sm:text-2xl">{{ $field->label }}</h2>
-                    <p class="mt-1 text-sm text-muted">{{ __('ui.eligibility_reassure') }}</p>
-
-                    <select id="answer-{{ $field->key }}" name="answers[{{ $field->key }}]"
-                            aria-label="{{ $field->label }}"
-                            x-bind:required="step === {{ $index }}"
-                            class="field-input mt-6 @error('answers.'.$field->key) field-input-invalid @enderror">
-                        <option value="">{{ __('ui.not_sure') }}</option>
-                        @foreach ($field->options ?? [] as $option)
-                            <option value="{{ $option }}" @selected(old('answers.'.$field->key) === $option)>{{ $option }}</option>
-                        @endforeach
-                    </select>
-                    @error('answers.'.$field->key)
-                        <p class="field-error"><x-icon name="warning" class="h-3.5 w-3.5" />{{ $message }}</p>
-                    @enderror
-                </div>
-            @endforeach
-
-            {{-- Contact step: where to send the result --}}
-            <div x-show="step === {{ $total }}" x-cloak class="px-6 py-8 sm:px-8">
-                <h2 class="font-display text-xl font-bold text-navy sm:text-2xl">{{ __('ui.eligibility_contact_title') }}</h2>
-                <p class="mt-1 text-sm text-muted">{{ __('ui.eligibility_contact_lead') }}</p>
-
-                <div class="mt-6 grid gap-5 sm:grid-cols-2">
-                    <x-ui.form-field name="name" label="Full name"
-                                     x-bind:required="step === {{ $total }}" autocomplete="name" />
-                    <x-ui.form-field name="phone" label="Phone (WhatsApp)" type="tel"
-                                     x-bind:required="step === {{ $total }}" autocomplete="tel" />
-                </div>
-                <div class="mt-5">
-                    <x-ui.form-field name="email" label="Email (optional)" type="email" autocomplete="email" />
-                </div>
-
-                <div class="mt-6">
-                    <x-ui.checkbox-field name="consent" :label="__('ui.eligibility_consent')"
-                                         x-bind:required="step === {{ $total }}" />
-                </div>
-            </div>
-
-            <input type="hidden" name="utm_source" value="{{ request('utm_source') }}">
-            <input type="hidden" name="utm_medium" value="{{ request('utm_medium') }}">
-            <input type="hidden" name="utm_campaign" value="{{ request('utm_campaign') }}">
-
-            {{-- Wizard controls --}}
-            <div class="flex items-center gap-3 border-t border-line bg-marble px-6 py-5 sm:px-8">
-                <button type="button" @click="back()" x-show="step > 0" x-cloak class="btn-outline">
-                    <x-icon name="arrow-left" class="h-4 w-4 rtl-flip" />
-                    {{ __('ui.eligibility_back') }}
-                </button>
-                <span class="flex-1"></span>
-                <button type="button" @click="next()" x-show="step < contact" x-cloak class="btn-primary">
-                    {{ __('ui.eligibility_next') }}
-                    <x-icon name="arrow-right" class="h-4 w-4 rtl-flip" />
-                </button>
-                <button type="submit" x-show="step === contact" x-cloak class="btn-gold">
-                    <x-icon name="stamp" class="h-4 w-4" />
-                    {{ __('ui.eligibility_submit') }}
-                </button>
-            </div>
-        </form>
-
-        <p class="mt-5 text-center text-xs text-muted">{{ __('ui.eligibility_reassure') }}</p>
-        <p class="mt-3 text-center text-xs leading-relaxed text-muted">{{ __('ui.footer_disclaimer') }}</p>
+            </form>
+            <p class="mt-6 text-center text-sm text-slate-200">{{ __('ui.eligibility_reassure') }}</p>
+        </div>
     </section>
 @endsection
 

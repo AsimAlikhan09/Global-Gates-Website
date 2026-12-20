@@ -1,47 +1,35 @@
 @extends('layouts.app')
 
-@section('title', 'Blog')
+@section('title', __('ui.nav_blog'))
 
 @section('meta_description', 'Visa guides and updates for Pakistanis — AEWV, Ireland CSEP, Australia 189/190/491 and USA EB-2 NIW. Practical advice on documents and timelines.')
 
 @section('content')
-    {{-- ========================== HEADER BAND ========================== --}}
-    <section class="gg-cover text-white">
-        <div class="gg-container py-14 sm:py-20">
-            <x-ui.section-header level="1" light
-                :eyebrow="__('ui.nav_blog')"
-                :title="__('ui.blog_title')"
-                :lead="__('ui.blog_lead')" />
-        </div>
-    </section>
+    <x-site.page-hero :title="__('ui.blog_title')" :lead="__('ui.blog_lead')" scene="ie" overlap />
 
-    <section class="gg-container py-14 sm:py-20">
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    @php $lead = $posts->onFirstPage() ? $posts->first() : null; @endphp
+    <section class="gg-container pb-16 sm:pb-24 {{ $lead ? '' : 'pt-14' }}">
+        @if ($lead)
+            <a href="{{ route('blog.show', $lead->slug) }}" class="post-lead group">
+                <span class="relative block min-h-[15rem] overflow-hidden"><x-site.photo :scene="$lead->scene()" class="post-lead-photo" /></span>
+                <span class="flex flex-col justify-center p-6 sm:p-10" dir="auto">
+                    <span class="text-sm text-muted">{{ $lead->published_at?->translatedFormat('j F Y') }}</span>
+                    <span class="mt-2 font-display text-2xl font-extrabold leading-tight tracking-tight text-navy sm:text-4xl" role="heading" aria-level="2">{{ $lead->title }}</span>
+                    <span class="mt-4 text-body-lg text-muted">{{ $lead->excerpt }}</span>
+                    <span class="btn-primary mt-7 self-start">{{ __('site.blog_read') }}</span>
+                </span>
+            </a>
+        @endif
+        <div class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($posts as $post)
-                <a href="{{ route('blog.show', $post->slug) }}"
-                   class="reveal card-lift group flex flex-col p-6" style="transition-delay: {{ $loop->index * 70 }}ms">
-                    <p class="eyebrow flex items-center gap-1.5">
-                        <x-icon name="calendar" class="h-3.5 w-3.5" />
-                        {{ $post->published_at?->format('M d, Y') }}
-                    </p>
-
-                    <h2 class="mt-3 text-h3 transition group-hover:text-royal">{{ $post->title }}</h2>
-                    <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{{ $post->excerpt }}</p>
-
-                    <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-royal">
-                        {{ __('ui.read_more') }}
-                        <x-icon name="arrow-right" class="h-4 w-4 rtl-flip transition group-hover:translate-x-0.5" />
-                    </span>
-                </a>
+                @continue($lead && $loop->first)
+                <x-site.post-card :post="$post" :index="$loop->index" />
             @empty
-                <div class="sm:col-span-2 lg:col-span-3">
-                    <x-ui.empty-state icon="doc" title="No articles yet" text="Guides and updates are on the way. Please check back soon." />
-                </div>
+                <div class="sm:col-span-2 lg:col-span-3"><x-ui.empty-state icon="doc" :title="__('site.blog_empty')" :text="__('site.blog_empty_text')" /></div>
             @endforelse
         </div>
-
-        <div class="mt-10">
-            {{ $posts->links() }}
-        </div>
+        <div class="mt-10">{{ $posts->links() }}</div>
     </section>
+
+    <x-site.call scene="us" location="blog" />
 @endsection

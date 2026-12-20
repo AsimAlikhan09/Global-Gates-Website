@@ -24,4 +24,12 @@ class Post extends Model
     {
         $query->whereNotNull('published_at')->where('published_at', '<=', now());
     }
+
+    /**
+     * Cover photo key. Set meta.scene to choose one; otherwise articles rotate through the set.
+     */
+    public function scene(): string
+    {
+        return $this->meta['scene'] ?? ['pk', 'nz', 'au', 'us', 'ie'][$this->id % 5];
+    }
 }

@@ -18,23 +18,40 @@
 @endpush
 
 @section('content')
-    <section class="bg-gradient-to-br from-navy to-royal text-white">
-        <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-            <p class="text-xs font-semibold uppercase tracking-wider text-sky">Country</p>
-            <h1 class="mt-3 font-display text-4xl font-extrabold">{{ $country->name }}</h1>
-            <p class="mt-4 max-w-2xl text-slate-200">{{ $country->summary }}</p>
-        </div>
-    </section>
+    @php $name = trans('site.places')[$country->flag] ?? $country->name; @endphp
 
-    <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <h2 class="font-display text-2xl font-extrabold text-navy">Available programs</h2>
-        <div class="mt-8 grid gap-6 md:grid-cols-2">
-            @foreach ($country->programs as $program)
-                <a href="{{ route('programs.show', $program->slug) }}"
-                   class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-                    <span class="inline-flex rounded-md bg-ice px-2 py-1 text-xs font-bold uppercase tracking-wide text-royal">{{ $program->code }}</span>
-                    <h3 class="mt-3 font-display text-lg font-bold text-navy group-hover:text-royal">{{ $program->name }}</h3>
-                    <p class="mt-2 text-sm text-muted">{{ $program->summary }}</p>
+    <x-site.page-hero :title="$name" :lead="$country->summary" :scene="$country->flag" />
+
+    <section class="gg-container py-14 sm:py-20">
+        <h2 class="text-3xl font-extrabold tracking-tight text-navy">{{ __('ui.country_programmes', ['country' => $name]) }}</h2>
+        <p class="mt-3 text-body-lg text-muted">{{ __('site.country_programmes_lead') }}</p>
+
+        <ul class="mt-8 space-y-5">
+            @forelse ($country->programs as $program)
+                <li class="programme-ticket">
+                    <div class="flex items-center justify-center bg-navy px-6 py-4 font-display text-xl font-extrabold tracking-wide text-gold-soft sm:w-40" dir="ltr">{{ $program->code }}</div>
+                    <div class="flex-1 p-6" dir="auto">
+                        <h3 class="text-h3 text-navy">{{ $program->name }}</h3>
+                        <p class="mt-1 leading-relaxed text-muted">{{ $program->summary }}</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 px-6 pb-6 sm:py-6 sm:ps-0">
+                        <a href="{{ route('programs.show', $program->slug) }}" class="link" aria-label="{{ __('site.details') }}: {{ $program->name }}">{{ __('site.details') }}</a>
+                        <a href="{{ route('eligibility.create', $program->slug) }}" class="btn-primary" aria-label="{{ __('ui.cta_check') }}: {{ $program->name }}">{{ __('ui.cta_check') }}</a>
+                    </div>
+                </li>
+            @empty
+                <li><x-ui.empty-state icon="plane" :title="__('site.stories_empty_text')" /></li>
+            @endforelse
+        </ul>
+
+        <h2 class="mt-16 text-2xl font-extrabold tracking-tight text-navy">{{ __('site.other_gates') }}</h2>
+        <div class="mt-6 grid max-w-2xl grid-cols-3 gap-4 border-b-4 border-navy sm:gap-8">
+            @foreach ($destinations as $place)
+                @continue($place->id === $country->id)
+                <a href="{{ route('countries.show', $place->slug) }}" class="group relative flex h-44 items-end sm:h-60">
+                    <x-site.gate :scene="$place->flag" class="h-[92%] w-full transition-all duration-300 ease-out group-hover:h-full">
+                        <span class="absolute inset-x-0 bottom-0 bg-navy/80 px-1 py-2 text-center text-sm font-semibold text-white sm:text-base">{{ trans('site.places')[$place->flag] ?? $place->name }}</span>
+                    </x-site.gate>
                 </a>
             @endforeach
         </div>

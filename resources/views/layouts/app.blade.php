@@ -39,7 +39,15 @@
         ], JSON_UNESCAPED_SLASHES) !!}
     </script>
 
-    <link rel="stylesheet" href="{{ asset('build/app.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/mark.svg') }}">
+    <link rel="preload" href="{{ asset('build/fonts/inter-56724408.woff2') }}" as="font" type="font/woff2" crossorigin>
+    @if (app()->getLocale() === 'ur')
+        <link rel="preload" href="{{ asset('build/fonts/noto-nastaliq-urdu-c1303a4a.woff2') }}" as="font" type="font/woff2" crossorigin>
+    @else
+        <link rel="preload" href="{{ asset('build/fonts/plus-jakarta-sans-fdb05bf0.woff2') }}" as="font" type="font/woff2" crossorigin>
+    @endif
+    <link rel="stylesheet" href="{{ asset('build/app.css') }}?v={{ filemtime(public_path('build/app.css')) }}">
+    <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="flex min-h-screen flex-col bg-marble font-body text-ink antialiased">
     <a href="#main"
@@ -47,40 +55,54 @@
         {{ __('ui.skip_to_content') }}
     </a>
 
-    <div class="h-1 w-full shrink-0" style="background-image: var(--gg-brass)" aria-hidden="true"></div>
+    @php
+        $isUrdu = app()->getLocale() === 'ur';
+        $navLinks = [
+            ['services', __('ui.nav_services'), 'services'],
+            ['stories.index', __('ui.nav_stories'), 'stories.*'],
+            ['tracker.index', __('ui.nav_tracker'), 'tracker.*'],
+            ['blog.index', __('ui.nav_blog'), 'blog.*'],
+            ['about', __('ui.nav_about'), 'about'],
+        ];
+    @endphp
 
-    <header x-data="{ open: false }" class="sticky top-0 z-40 border-b border-line/70 bg-white/85 backdrop-blur">
-        <nav class="gg-container flex items-center justify-between gap-3 py-3" aria-label="Main">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                <span class="relative grid h-10 w-10 place-items-center rounded-xl bg-navy font-display text-sm font-extrabold text-white ring-2 ring-gold/70">
-                    <span class="tracking-tight">GG</span>
-                </span>
-                <span class="flex flex-col leading-none">
-                    <span class="font-display text-base font-extrabold tracking-tight text-navy">{{ $site['company_name'] }}</span>
-                    <span class="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">Consultant</span>
-                </span>
-            </a>
+    <header x-data="{ open: false, places: false }" @keydown.escape="open = places = false"
+            class="site-header sticky top-0 z-40 border-b border-line bg-white">
+        <nav class="gg-container flex h-[4.5rem] items-center justify-between gap-3" aria-label="Main">
+            <x-site.logo />
 
-            <div class="hidden items-center gap-7 text-sm font-medium text-muted lg:flex">
-                <a href="{{ route('home') }}#countries" class="transition hover:text-navy">{{ __('ui.nav_countries') }}</a>
-                <a href="{{ route('services') }}" class="transition hover:text-navy">{{ __('ui.nav_services') }}</a>
-                <a href="{{ route('stories.index') }}" class="transition hover:text-navy">{{ __('ui.nav_stories') }}</a>
-                <a href="{{ route('tracker.index') }}" class="transition hover:text-navy">{{ __('ui.nav_tracker') }}</a>
-                <a href="{{ route('blog.index') }}" class="transition hover:text-navy">{{ __('ui.nav_blog') }}</a>
-                <a href="{{ route('about') }}" class="transition hover:text-navy">{{ __('ui.nav_about') }}</a>
+            <div class="hidden items-center gap-1 text-sm font-medium text-muted lg:flex">
+                <div class="relative" @mouseenter="places = true" @mouseleave="places = false" @focusout="if (! $el.contains($event.relatedTarget)) places = false">
+                    <button type="button" @click="places = ! places" :aria-expanded="places.toString()" aria-controls="places-menu"
+                            class="top-link" @if (request()->routeIs('countries.*', 'programs.*', 'eligibility.*')) data-active @endif>
+                        {{ __('ui.nav_countries') }}
+                        <span class="transition duration-200" :class="places && 'rotate-180'"><x-icon name="chevron-down" class="h-4 w-4" /></span>
+                    </button>
+                    <div id="places-menu" x-show="places" x-cloak x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="-translate-y-1 opacity-0"
+                         class="absolute start-0 top-full w-[35rem] pt-2">
+                        <div class="rounded-2xl border border-line bg-white p-5 shadow-e3">
+                            <div class="grid grid-cols-4 gap-4">
+                                @foreach ($destinations as $place)
+                                    <a href="{{ route('countries.show', $place->slug) }}" class="group text-center font-semibold text-navy hover:text-royal">
+                                        <x-site.gate :scene="$place->flag" class="h-32 w-full transition duration-200 group-hover:-translate-y-1" />
+                                        <span class="mt-2 block">{{ trans('site.places')[$place->flag] ?? $place->name }}</span>
+                                    </a>
+                                @endforeach
+                            </div>
+                            <a href="{{ route('home') }}#countries" @click="places = false" class="link mt-2">{{ __('site.all_programmes') }}<x-icon name="arrow-right" class="h-4 w-4 rtl-flip" /></a>
+                        </div>
+                    </div>
+                </div>
+                @foreach ($navLinks as [$routeName, $label, $pattern])
+                    <a href="{{ route($routeName) }}" class="top-link" @if (request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>
+                @endforeach
             </div>
 
             <div class="flex items-center gap-2">
-                <a href="{{ route('lang.switch', app()->getLocale() === 'ur' ? 'en' : 'ur') }}"
-                   hreflang="{{ app()->getLocale() === 'ur' ? 'en' : 'ur' }}"
-                   class="hidden min-h-[44px] items-center rounded-full border border-line px-4 text-xs font-semibold text-navy transition hover:bg-ice sm:inline-flex">
-                    {{ __('ui.lang_toggle') }}
-                </a>
-                <a href="{{ route('home') }}#countries" class="btn-primary btn-sm hidden sm:inline-flex">
-                    <x-icon name="stamp" class="h-4 w-4" />
-                    {{ __('ui.cta_check') }}
-                </a>
-                <button type="button" @click="open = ! open" :aria-expanded="open.toString()"
+                <a href="{{ route('lang.switch', $isUrdu ? 'en' : 'ur') }}" hreflang="{{ $isUrdu ? 'en' : 'ur' }}" lang="{{ $isUrdu ? 'en' : 'ur' }}"
+                   class="hidden min-h-[44px] items-center rounded-full px-3 text-sm font-semibold text-navy transition hover:bg-ice sm:inline-flex {{ $isUrdu ? 'font-body' : 'font-urdu' }}">{{ __('ui.lang_toggle') }}</a>
+                <a href="{{ route('home') }}#check" class="btn-primary !hidden px-5 sm:!inline-flex">{{ __('ui.cta_check') }}</a>
+                <button type="button" @click="open = ! open" :aria-expanded="open.toString()" aria-controls="mobile-menu"
                         class="icon-btn lg:hidden" aria-label="{{ __('ui.menu') }}">
                     <x-icon name="menu" class="h-5 w-5" x-show="! open" />
                     <x-icon name="x" class="h-5 w-5" x-show="open" x-cloak />
@@ -88,98 +110,89 @@
             </div>
         </nav>
 
-        {{-- Mobile menu --}}
-        <div x-show="open" x-cloak x-transition.opacity.duration.200ms @click.outside="open = false"
-             class="border-t border-line bg-white lg:hidden">
-            <div class="gg-container grid gap-1 py-3 text-sm font-medium text-muted">
-                <a href="{{ route('home') }}#countries" class="rounded-lg px-3 py-3 transition hover:bg-ice hover:text-navy">{{ __('ui.nav_countries') }}</a>
-                <a href="{{ route('services') }}" class="rounded-lg px-3 py-3 transition hover:bg-ice hover:text-navy">{{ __('ui.nav_services') }}</a>
-                <a href="{{ route('stories.index') }}" class="rounded-lg px-3 py-3 transition hover:bg-ice hover:text-navy">{{ __('ui.nav_stories') }}</a>
-                <a href="{{ route('tracker.index') }}" class="rounded-lg px-3 py-3 transition hover:bg-ice hover:text-navy">{{ __('ui.nav_tracker') }}</a>
-                <a href="{{ route('blog.index') }}" class="rounded-lg px-3 py-3 transition hover:bg-ice hover:text-navy">{{ __('ui.nav_blog') }}</a>
-                <a href="{{ route('about') }}" class="rounded-lg px-3 py-3 transition hover:bg-ice hover:text-navy">{{ __('ui.nav_about') }}</a>
-                <a href="{{ route('booking.create') }}" class="rounded-lg px-3 py-3 transition hover:bg-ice hover:text-navy">{{ __('ui.nav_book') }}</a>
-                <a href="{{ route('contact.create') }}" class="rounded-lg px-3 py-3 transition hover:bg-ice hover:text-navy">{{ __('ui.nav_contact') }}</a>
-                <div class="mt-2 flex items-center gap-2 px-3 pb-1">
-                    <a href="{{ route('lang.switch', app()->getLocale() === 'ur' ? 'en' : 'ur') }}"
-                       class="btn-outline btn-sm flex-1">{{ __('ui.lang_toggle') }}</a>
-                    <a href="{{ route('home') }}#countries" class="btn-primary btn-sm flex-1">{{ __('ui.cta_check') }}</a>
+        <div id="mobile-menu" x-show="open" x-cloak x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="-translate-y-2 opacity-0" @click.outside="open = false"
+             class="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-line bg-white shadow-e3 lg:hidden">
+            <div class="gg-container pb-28 pt-5">
+                <div class="grid grid-cols-4 gap-3">
+                    @foreach ($destinations as $place)
+                        <a href="{{ route('countries.show', $place->slug) }}" class="text-center text-xs font-semibold leading-snug text-navy">
+                            <x-site.gate :scene="$place->flag" class="mb-1.5 h-24 w-full" />{{ trans('site.places')[$place->flag] ?? $place->name }}
+                        </a>
+                    @endforeach
                 </div>
+                <div class="mt-4 divide-y divide-line border-t border-line font-medium text-navy">
+                    @foreach ([...$navLinks, ['booking.create', __('ui.nav_book'), 'booking.*'], ['contact.create', __('ui.nav_contact'), 'contact.*']] as [$routeName, $label, $pattern])
+                        <a href="{{ route($routeName) }}" class="flex min-h-[48px] items-center justify-between" @if (request()->routeIs($pattern)) aria-current="page" @endif>
+                            {{ $label }}<x-icon name="arrow-right" class="h-4 w-4 text-slate-400 rtl-flip" />
+                        </a>
+                    @endforeach
+                </div>
+                <a href="{{ route('lang.switch', $isUrdu ? 'en' : 'ur') }}" class="btn-outline mt-4 w-full">{{ __('ui.lang_toggle') }}</a>
             </div>
         </div>
     </header>
 
-    <main id="main" class="flex-1 pb-24 lg:pb-0">
+    <main id="main" class="flex-1">
         @yield('content')
     </main>
 
-    <footer class="gg-cover mt-20 text-slate-300">
-        <div class="gg-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="sm:col-span-2 lg:col-span-1">
-                <div class="flex items-center gap-2.5">
-                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-white font-display text-sm font-extrabold text-navy ring-2 ring-gold/70">GG</span>
-                    <span class="font-display text-lg font-extrabold text-white">{{ $site['company_name'] }}</span>
-                </div>
-                <p class="mt-4 max-w-xs text-sm leading-relaxed text-slate-400">{{ __('ui.footer_tagline') }}</p>
-                <div class="mt-5 space-y-2 text-sm">
-                    <a href="tel:{{ $site['phone'] }}" class="flex items-center gap-2 text-slate-300 transition hover:text-white">
-                        <x-icon name="phone" class="h-4 w-4 text-gold" /> {{ $site['phone'] }}
-                    </a>
-                    <a href="mailto:{{ $site['email'] }}" class="flex items-center gap-2 text-slate-300 transition hover:text-white">
-                        <x-icon name="mail" class="h-4 w-4 text-gold" /> {{ $site['email'] }}
-                    </a>
+    <footer class="bg-navy pb-24 text-slate-300 lg:pb-0">
+        <div class="gg-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
+            <div>
+                <x-site.logo light class="w-fit" />
+                <p class="mt-5 max-w-xs text-sm leading-relaxed">{{ __('ui.trust_why_no_3') }}</p>
+                <div class="mt-4 flex flex-col items-start text-sm">
+                    <a href="tel:{{ preg_replace('/[^+\d]/', '', $site['phone']) }}" class="foot-link"><x-icon name="phone" class="h-4 w-4 text-gold-soft" /><span dir="ltr">{{ $site['phone'] }}</span></a>
+                    <a href="mailto:{{ $site['email'] }}" class="foot-link"><x-icon name="mail" class="h-4 w-4 text-gold-soft" /><span dir="ltr">{{ $site['email'] }}</span></a>
                 </div>
             </div>
-
             <div>
-                <p class="text-eyebrow uppercase text-gold-soft">{{ __('ui.nav_countries') }}</p>
-                <ul class="mt-4 space-y-2.5 text-sm">
-                    <li><a href="{{ route('home') }}#countries" class="transition hover:text-white">{{ __('ui.nav_countries') }}</a></li>
-                    <li><a href="{{ route('services') }}" class="transition hover:text-white">{{ __('ui.nav_services') }}</a></li>
-                    <li><a href="{{ route('stories.index') }}" class="transition hover:text-white">{{ __('ui.nav_stories') }}</a></li>
-                    <li><a href="{{ route('blog.index') }}" class="transition hover:text-white">{{ __('ui.nav_blog') }}</a></li>
+                <p class="font-display font-bold text-white">{{ __('ui.nav_countries') }}</p>
+                <ul class="mt-3 text-sm">
+                    @foreach ($destinations as $place)
+                        <li><a href="{{ route('countries.show', $place->slug) }}" class="foot-link">{{ trans('site.places')[$place->flag] ?? $place->name }}</a></li>
+                    @endforeach
                 </ul>
             </div>
-
             <div>
-                <p class="text-eyebrow uppercase text-gold-soft">{{ __('ui.nav_contact') }}</p>
-                <ul class="mt-4 space-y-2.5 text-sm">
-                    <li><a href="{{ route('about') }}" class="transition hover:text-white">{{ __('ui.nav_about') }}</a></li>
-                    <li><a href="{{ route('tracker.index') }}" class="transition hover:text-white">{{ __('ui.nav_tracker') }}</a></li>
-                    <li><a href="{{ route('booking.create') }}" class="transition hover:text-white">{{ __('ui.nav_book') }}</a></li>
-                    <li><a href="{{ route('contact.create') }}" class="transition hover:text-white">{{ __('ui.nav_contact') }}</a></li>
+                <p class="font-display font-bold text-white">{{ __('site.explore') }}</p>
+                <ul class="mt-3 text-sm">
+                    @foreach ([...$navLinks, ['booking.create', __('ui.nav_book')], ['contact.create', __('ui.nav_contact')]] as $link)
+                        <li><a href="{{ route($link[0]) }}" class="foot-link">{{ $link[1] }}</a></li>
+                    @endforeach
                 </ul>
             </div>
-
-            <div>
-                <p class="text-eyebrow uppercase text-gold-soft">{{ __('ui.trust_license') }}</p>
-                <dl class="mt-4 space-y-3 text-sm">
-                    <div>
-                        <dt class="text-slate-400">Licence</dt>
-                        <dd class="mt-0.5 font-semibold text-white">{{ $site['license_number'] }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-slate-400">{{ __('ui.contact_office') }}</dt>
-                        <dd class="mt-0.5 text-slate-300">{{ $site['address'] }}</dd>
-                    </div>
-                </dl>
-            </div>
+            <dl class="space-y-5 text-sm">
+                <div>
+                    <dt class="font-display text-base font-bold text-white">{{ __('ui.trust_license') }}</dt>
+                    <dd class="mt-2 break-words">{{ $site['license_number'] }}</dd>
+                </div>
+                <div>
+                    <dt class="font-display text-base font-bold text-white">{{ __('ui.contact_office') }}</dt>
+                    <dd class="mt-2">{{ $site['address'] }}</dd>
+                </div>
+            </dl>
         </div>
 
-        <div class="border-t border-white/10">
-            <div class="gg-container flex flex-col gap-4 py-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-                <p class="max-w-2xl leading-relaxed">{{ __('ui.footer_disclaimer') }}</p>
-                <p class="shrink-0">&copy; {{ date('Y') }} {{ $site['company_name'] }}</p>
+        <div class="border-t border-white/15">
+            <div class="gg-container flex flex-col gap-4 py-6 text-sm lg:flex-row lg:items-center lg:justify-between lg:pe-28">
+                <p class="max-w-xl leading-relaxed">{{ __('ui.footer_disclaimer') }}</p>
+                <div class="flex flex-wrap items-center gap-x-5">
+                    <a href="{{ route('legal.privacy') }}" class="foot-link">{{ __('site.privacy') }}</a>
+                    <a href="{{ route('legal.terms') }}" class="foot-link">{{ __('site.terms') }}</a>
+                    <a href="{{ route('legal.disclaimer') }}" class="foot-link">{{ __('site.disclaimer') }}</a>
+                    <span>&copy; {{ date('Y') }} {{ $site['company_name'] }}</span>
+                </div>
             </div>
         </div>
     </footer>
 
-    {{-- Mobile bottom CTA bar --}}
+    {{-- Mobile bottom CTA bar (the eligibility check has its own controls) --}}
+    @unless (request()->routeIs('eligibility.create'))
     <div class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-3 pt-2 backdrop-blur lg:hidden"
          style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom))">
         <div class="flex items-center gap-2">
-            <a href="{{ route('home') }}#countries" class="btn-primary flex-1" data-gg="cta_bar">
-                <x-icon name="stamp" class="h-4 w-4" />
+            <a href="{{ route('home') }}#check" class="btn-primary flex-1" data-gg="cta_bar">
                 {{ __('ui.cta_check') }}
             </a>
             <a href="https://wa.me/{{ $site['whatsapp'] }}" target="_blank" rel="noopener"
@@ -189,6 +202,8 @@
             </a>
         </div>
     </div>
+
+    @endunless
 
     {{-- Desktop floating WhatsApp --}}
     <a href="https://wa.me/{{ $site['whatsapp'] }}" target="_blank" rel="noopener"
@@ -202,9 +217,9 @@
     <x-chat.widget />
 
     <script src="{{ asset('vendor/alpine.min.js') }}" defer></script>
-    <script src="{{ asset('build/site.js') }}" defer></script>
+    <script src="{{ asset('build/site.js') }}?v={{ filemtime(public_path('build/site.js')) }}" defer></script>
     @if (config('chat.enabled'))
-        <script src="{{ asset('build/chat.js') }}" defer></script>
+        <script src="{{ asset('build/chat.js') }}?v={{ filemtime(public_path('build/chat.js')) }}" defer></script>
     @endif
     @stack('scripts')
 </body>

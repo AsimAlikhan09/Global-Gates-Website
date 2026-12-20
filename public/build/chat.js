@@ -307,6 +307,7 @@
                 teaser.classList.remove('gg-chat-pop');
                 void teaser.offsetWidth;
                 teaser.classList.add('gg-chat-pop');
+                setTimeout(function () { teaser.hidden = true; }, 9000);
             }
         }, 8000);
     }

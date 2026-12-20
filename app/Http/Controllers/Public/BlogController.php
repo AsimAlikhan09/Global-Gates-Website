@@ -20,8 +20,11 @@ class BlogController extends Controller
 
     public function show(string $slug): View
     {
+        $post = $this->content->post($slug);
+
         return view('public.blog.show', [
-            'post' => $this->content->post($slug),
+            'post' => $post,
+            'more' => $this->content->morePosts($post),
         ]);
     }
 }

@@ -1,114 +1,40 @@
 @extends('layouts.app')
 
-@section('title', 'Contact')
+@section('title', __('ui.nav_contact'))
 
 @section('content')
-    {{-- ========================== HEADER BAND ========================== --}}
-    <section class="gg-cover text-white">
-        <div class="gg-container py-10 sm:py-14">
-            <x-ui.section-header level="1" light
-                :eyebrow="__('ui.nav_contact')"
-                :title="__('ui.contact_title')"
-                :lead="__('ui.contact_lead')" />
-        </div>
-    </section>
+    <x-site.page-hero :title="__('ui.contact_title')" :lead="__('ui.contact_lead')" scene="pk" />
 
-    <section class="gg-container py-12 sm:py-16">
-        <div class="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
-
-            {{-- ======================= CONTACT DETAILS ======================= --}}
-            <div class="reveal space-y-4 self-start">
-                <a href="https://wa.me/{{ $site['whatsapp'] }}" target="_blank" rel="noopener"
-                   data-gg-whatsapp="contact" class="btn-whatsapp w-full">
-                    <x-icon name="whatsapp" class="h-5 w-5" />{{ __('ui.cta_whatsapp') }}
-                </a>
-
-                <a href="tel:{{ $site['phone'] }}" class="card-lift flex items-center gap-4 p-5">
-                    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ice text-royal">
-                        <x-icon name="phone" class="h-5 w-5" />
-                    </span>
-                    <span class="min-w-0">
-                        <span class="block text-eyebrow uppercase text-muted">Phone</span>
-                        <span class="num mt-0.5 block truncate font-semibold text-navy">{{ $site['phone'] }}</span>
-                    </span>
-                </a>
-
-                <a href="mailto:{{ $site['email'] }}" class="card-lift flex items-center gap-4 p-5">
-                    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ice text-royal">
-                        <x-icon name="mail" class="h-5 w-5" />
-                    </span>
-                    <span class="min-w-0">
-                        <span class="block text-eyebrow uppercase text-muted">Email</span>
-                        <span class="mt-0.5 block truncate font-semibold text-navy">{{ $site['email'] }}</span>
-                    </span>
-                </a>
-
-                <div class="card flex items-center gap-4 p-5">
-                    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ice text-royal">
-                        <x-icon name="pin" class="h-5 w-5" />
-                    </span>
-                    <span class="min-w-0">
-                        <span class="block text-eyebrow uppercase text-muted">{{ __('ui.contact_office') }}</span>
-                        <span class="mt-0.5 block font-semibold text-navy">{{ $site['address'] }}</span>
-                    </span>
-                </div>
-
-                <div class="card flex items-center gap-4 p-5">
-                    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-navy text-gold">
-                        <x-icon name="shield" class="h-5 w-5" />
-                    </span>
-                    <span class="min-w-0">
-                        <span class="block text-eyebrow uppercase text-muted">{{ __('ui.contact_license') }}</span>
-                        <span class="mt-0.5 block truncate font-semibold text-navy">{{ $site['license_number'] }}</span>
-                    </span>
-                </div>
+    <section class="gg-container grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
+        <form method="POST" action="{{ route('contact.store') }}" class="rounded-2xl bg-white p-5 shadow-e3 sm:p-8">
+            @csrf
+            <h2 class="text-2xl font-extrabold text-navy">{{ __('site.contact_form') }}</h2>
+            @if (session('status'))<x-ui.alert variant="success" class="mt-5">{{ session('status') }}</x-ui.alert>@endif
+            @if ($errors->any())<x-ui.alert variant="error" class="mt-5">{{ __('site.form_error') }}</x-ui.alert>@endif
+            <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                <x-ui.form-field name="name" :label="__('site.full_name')" required autocomplete="name" maxlength="120" />
+                <x-ui.form-field name="phone" type="tel" dir="ltr" :label="__('site.phone_whatsapp')" required autocomplete="tel" maxlength="32" placeholder="+92 300 0000000" />
             </div>
-
-            {{-- =========================== FORM =========================== --}}
-            <div class="reveal card p-6 sm:p-8" style="transition-delay:80ms">
-                <h2 class="text-h3">Send us a message</h2>
-                <p class="mt-2 text-sm leading-relaxed text-muted">{{ __('ui.contact_lead') }}</p>
-
-                @if (session('status'))
-                    <x-ui.alert variant="success" class="mt-4">{{ session('status') }}</x-ui.alert>
-                @endif
-
-                @if ($errors->any())
-                    <x-ui.alert variant="error" class="mt-4">Please complete the required fields and try again.</x-ui.alert>
-                @endif
-
-                <form method="POST" action="{{ route('contact.store') }}" class="mt-6">
-                    @csrf
-
-                    <div class="grid gap-5 sm:grid-cols-2">
-                        <x-ui.form-field name="name" label="Full name" required placeholder="Your full name" />
-                        <x-ui.form-field name="phone" type="tel" label="Phone (WhatsApp)" required placeholder="+92 300 0000000" />
-                    </div>
-
-                    <div class="mt-5">
-                        <x-ui.form-field name="email" type="email" label="Email (optional)" placeholder="you@example.com" />
-                    </div>
-
-                    <div class="mt-5">
-                        <label class="field-label" for="message">Message <span class="text-rose-500">*</span></label>
-                        <textarea id="message" name="message" rows="5" required
-                                  class="field-input @error('message') field-input-invalid @enderror">{{ old('message') }}</textarea>
-                        @error('message')<p class="field-error"><x-icon name="warning" class="h-3.5 w-3.5" />{{ $message }}</p>@enderror
-                    </div>
-
-                    <div class="mt-6">
-                        <x-ui.checkbox-field name="consent" required value="1"
-                            label="I agree to be contacted about my enquiry and accept the privacy policy." />
-                    </div>
-
-                    <x-ui.button type="submit" variant="primary" icon="send" class="mt-6 w-full">
-                        {{ __('ui.contact_send') }}
-                    </x-ui.button>
-
-                    <p class="mt-3 text-center text-xs leading-relaxed text-muted">{{ __('ui.eligibility_reassure') }}</p>
-                </form>
+            <div class="mt-5"><x-ui.form-field name="email" type="email" dir="ltr" :label="__('site.email_optional')" autocomplete="email" placeholder="you@example.com" /></div>
+            <div class="mt-5">
+                <label class="field-label" for="message">{{ __('site.message') }}<span class="text-rose-600"> *</span></label>
+                <textarea id="message" name="message" rows="5" required class="field-input @error('message') field-input-invalid @enderror">{{ old('message') }}</textarea>
+                @error('message')<p class="field-error">{{ $message }}</p>@enderror
             </div>
+            <div class="mt-5"><x-ui.checkbox-field name="consent" required :label="__('ui.eligibility_consent')" /></div>
+            <button type="submit" class="btn-primary mt-6 w-full sm:w-auto">{{ __('ui.contact_send') }}</button>
+        </form>
 
+        <div class="self-start">
+            <a href="https://wa.me/{{ $site['whatsapp'] }}" target="_blank" rel="noopener" data-gg-whatsapp="contact" class="btn-whatsapp w-full">
+                <x-icon name="whatsapp" class="h-5 w-5" />{{ __('ui.cta_whatsapp') }}
+            </a>
+            <dl class="mt-6 divide-y divide-line border-y border-line">
+                <div class="py-5"><dt class="text-sm text-muted">{{ __('site.phone') }}</dt><dd class="mt-1"><a href="tel:{{ preg_replace('/[^+\d]/', '', $site['phone']) }}" class="font-display text-lg font-bold text-navy hover:text-royal" dir="ltr">{{ $site['phone'] }}</a></dd></div>
+                <div class="py-5"><dt class="text-sm text-muted">{{ __('site.email') }}</dt><dd class="mt-1 break-words"><a href="mailto:{{ $site['email'] }}" class="font-display text-lg font-bold text-navy hover:text-royal" dir="ltr">{{ $site['email'] }}</a></dd></div>
+                <div class="py-5"><dt class="text-sm text-muted">{{ __('ui.contact_office') }}</dt><dd class="mt-1 font-display text-lg font-bold text-navy">{{ $site['address'] }}</dd></div>
+                <div class="py-5"><dt class="text-sm text-muted">{{ __('ui.contact_license') }}</dt><dd class="mt-1 break-words font-display text-lg font-bold text-navy">{{ $site['license_number'] }}</dd></div>
+            </dl>
         </div>
     </section>
 @endsection

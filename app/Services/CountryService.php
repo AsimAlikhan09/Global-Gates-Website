@@ -6,20 +6,24 @@ use App\Http\Requests\Admin\StoreCountryRequest;
 use App\Http\Requests\Admin\UpdateCountryRequest;
 use App\Models\Country;
 use App\Support\ContentCache;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 class CountryService
 {
     /**
-     * Paginated list of active countries for public listings.
+     * Every active country with its active programs, loaded once per request.
+     * Feeds the site navigation, the home page check-in and the programme board.
      */
-    public function index(int $perPage): LengthAwarePaginator
+    public function destinations(): Collection
     {
-        return Country::query()
+        return once(fn () => Country::query()
             ->active()
             ->select(['id', 'name', 'slug', 'flag', 'summary', 'sort_order'])
+            ->with(['programs' => function ($query) {
+                $query->active()->select(['id', 'country_id', 'name', 'slug', 'code', 'summary', 'sort_order']);
+            }])
             ->ordered()
-            ->paginate($perPage);
+            ->get());
     }
 
     /**
